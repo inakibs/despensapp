@@ -152,7 +152,7 @@ Separate Supabase projects for development, staging and production. Separate Clo
 
 Frontend env:
 - `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY` (publishable/anon key only)
+- `VITE_SUPABASE_PUBLISHABLE_KEY` (publishable key only)
 
 Server-only secrets:
 - Supabase service role key if absolutely required.
