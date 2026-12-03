@@ -29,3 +29,12 @@ Aprobadas el 2026-12-03. Prevalecen sobre los documentos 01–11 si hay conflict
 | 9 | Endurecimiento y lanzamiento |
 
 La clave de frontend es `VITE_SUPABASE_PUBLISHABLE_KEY`.
+
+## Fase 1 (2026-12-03)
+
+- Estilo aprobado con maquetas: verde salvia e Inter.
+- El registro pide el nombre visible; la foto de perfil se aplaza a la fase 2.
+- Auth con flujo PKCE: el enlace de recuperación debe abrirse en el navegador que lo pidió.
+- El idioma no se edita mientras solo exista el español.
+
+Pendiente de configurar en el proyecto de producción antes de usarlo: confirmación de email, contraseña mínima de 8 con letras y números, URL del sitio y de redirección, y SMTP propio.

@@ -6,7 +6,9 @@ let client: SupabaseClient | undefined
 export function getSupabase(): SupabaseClient {
   if (!client) {
     const env = parseEnv(import.meta.env)
-    client = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY)
+    client = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY, {
+      auth: { flowType: 'pkce' },
+    })
   }
   return client
 }
