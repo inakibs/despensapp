@@ -58,6 +58,8 @@ test('registro, confirmación, perfil, salida y recuperación sin hogar', async 
   await expect(page.getByRole('heading', { name: 'Inicia sesión' })).toBeVisible()
 
   await page.getByRole('link', { name: 'He olvidado mi contraseña' }).click()
+  // Esperar a la vista nueva: la de entrada también tiene un campo «Correo».
+  await expect(page.getByRole('heading', { name: 'Recupera tu contraseña' })).toBeVisible()
   await page.getByLabel('Correo').fill(email)
   await page.getByRole('button', { name: 'Enviar enlace' }).click()
   await expect(page.getByRole('heading', { name: 'Revisa tu correo' })).toBeVisible()
