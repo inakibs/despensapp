@@ -1,2 +1,36 @@
 @import 'tailwindcss';
 @import './tokens.css';
+
+@layer components {
+  .screen {
+    @apply mx-auto grid w-full max-w-sm content-start gap-4 px-5 py-8;
+  }
+  .topbar {
+    @apply mx-auto flex w-full max-w-sm items-center justify-between gap-2 border-b border-border px-5 py-3;
+  }
+  .context {
+    @apply rounded-full border border-border px-3 py-1 text-sm font-semibold;
+  }
+  .input {
+    @apply w-full rounded-control border border-border bg-surface-raised px-3 py-2.5;
+  }
+  .input[aria-invalid='true'] {
+    @apply border-danger;
+  }
+  .btn,
+  .btn-ghost {
+    @apply flex min-h-12 w-full cursor-pointer items-center justify-center rounded-control border px-4 font-semibold disabled:cursor-default disabled:opacity-60;
+  }
+  .btn {
+    @apply border-accent bg-accent text-accent-contrast;
+  }
+  .btn-ghost {
+    @apply border-border;
+  }
+  .link {
+    @apply text-accent underline;
+  }
+  .avatar {
+    @apply grid size-14 place-items-center rounded-full bg-accent font-semibold text-accent-contrast;
+  }
+}
