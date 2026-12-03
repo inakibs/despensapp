@@ -25,6 +25,11 @@ test('registro, confirmación, perfil, salida y recuperación sin hogar', async 
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   const email = `e2e-${Date.now()}@example.com`
+  // Diagnóstico en CI: solo datos sintéticos del entorno local.
+  page.on('response', async (response) => {
+    if (response.status() >= 400)
+      console.log(response.status(), new URL(response.url()).pathname, await response.text())
+  })
 
   await page.goto('/perfil')
   await expect(page.getByRole('heading', { name: 'Inicia sesión' })).toBeVisible()
