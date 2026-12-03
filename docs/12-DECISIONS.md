@@ -1,0 +1,31 @@
+# 12 — Decisiones
+
+Aprobadas el 2026-12-03. Prevalecen sobre los documentos 01–11 si hay conflicto.
+
+1. Hosting: Cloudflare Workers Static Assets.
+2. Región de Supabase: UE (eu-west-1).
+3. Entornos: local y CI efímero; el proyecto Supabase actual es producción; staging aparte antes de tener usuarios reales.
+4. Planificador: Supabase Cron + Edge Function.
+5. Email: invitación por enlace copiable; SMTP propio antes de usuarios reales.
+6. Sin tabla `personal_spaces`; el ámbito personal usa `owner_user_id`.
+7. `household_members` sin estado `pending`/`invited`; la invitación vive en su tabla.
+8. `admin` gestiona `member` y `viewer`; solo `owner` crea o cambia admins.
+9. `viewer` es de solo lectura en todos los módulos del hogar.
+10. Una receta de hogar permanece en el hogar cuando su autor se va, y este pierde el acceso.
+11. Recetas públicas solo para usuarios autenticados; publicación cerrada hasta tener moderación.
+12. Orden de fases:
+
+| Fase | Entrega |
+| --- | --- |
+| 0 | Scaffold, tokens, CI, Supabase local |
+| 1 | Maquetas HTML, auth, perfil, espacio personal. Onboarding solo «continuar en personal» |
+| 2 | Hogares, roles, invitaciones, contexto |
+| 3 | Shell responsive y navegación |
+| 4 | Catálogo y compras |
+| 5 | Despensa, scheduler, avisos in-app |
+| 6 | Recetas y planificación |
+| 7 | Tareas, actividades, mascotas |
+| 8 | PWA y push |
+| 9 | Endurecimiento y lanzamiento |
+
+La clave de frontend es `VITE_SUPABASE_PUBLISHABLE_KEY`.

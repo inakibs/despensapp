@@ -45,3 +45,18 @@
 ## Nota sobre el alcance
 
 La especificación define el producto objetivo y un MVP con seis módulos operativos: compras, despensa, recetas, planificación de comidas, hogar/tareas y mascotas. Gastos y salud se modelan como módulos futuros/desactivados. La existencia de tablas o tipos para un módulo no implica que deba habilitarse en producción.
+
+## Desarrollo
+
+Requisitos: Node 22 y Docker.
+
+```bash
+npm ci
+npm run db:start            # Supabase local
+cp .env.example .env.local  # pega la clave publicable local
+npm run dev
+```
+
+Comprobaciones: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`, `npm run db:test`.
+
+No desarrolles contra el proyecto de producción. Las decisiones aprobadas están en `docs/12-DECISIONS.md`.
