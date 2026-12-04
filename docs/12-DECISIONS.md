@@ -44,3 +44,12 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - El proyecto Supabase `cuetnbkuuiivwyvxglye` pasa a ser **desarrollo**.
 - Producción queda por crear antes de tener usuarios reales.
 - No se requiere Docker en el equipo de desarrollo; CI usa un Supabase local efímero.
+
+## Fase 2: hogares (2026-12-04)
+
+- Altas, bajas, roles e invitaciones pasan solo por funciones de base de datos; no hay escritura directa.
+- La invitación va ligada a un correo, dura 7 días, es de un solo uso y deja de valer si quien la creó pierde el permiso.
+- El nombre del hogar no se muestra antes de aceptar.
+- Quienes comparten un hogar activo ven el perfil entre sí.
+- No se puede borrar la cuenta de un único propietario sin transferir antes la propiedad.
+- El borrado definitivo de hogares no existe; se archivan.
