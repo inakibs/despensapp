@@ -36,6 +36,24 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await expect(other.getByRole('heading', { name: 'Casa Prueba' })).toBeVisible()
   expect(other.url()).not.toContain('#')
 
+  // Foto de perfil: se sube, se ve en Miembros y se puede quitar.
+  await other.goto('/perfil')
+  await other.getByLabel('Elegir foto').setInputFiles({
+    name: 'foto.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  })
+  await expect(other.getByRole('img', { name: 'Foto de Jon Invitado' })).toBeVisible()
+  await page.goto(page.url().replace(/invitar$/, 'miembros'))
+  await expect(page.getByRole('img', { name: 'Foto de Jon Invitado' })).toBeVisible()
+  await other.getByRole('button', { name: 'Quitar foto' }).click()
+  await expect(other.getByRole('img', { name: 'Foto de Jon Invitado' })).toBeHidden()
+  await other.goto('/')
+
+  await page.getByRole('link', { name: 'Invitar a alguien' }).click()
   await page.getByRole('link', { name: '← Miembros' }).click()
   await page.getByRole('link', { name: 'Gestionar a Jon Invitado' }).click()
   await page.getByLabel('Rol').selectOption('viewer')

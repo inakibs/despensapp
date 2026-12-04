@@ -1,7 +1,7 @@
 import { getSupabase } from '@/infrastructure/supabase/client'
 import { profileSchema, type Profile, type ProfileChanges } from './profile'
 
-const COLUMNS = 'display_name, timezone'
+const COLUMNS = 'display_name, timezone, avatar_path'
 
 export const profileRepository = {
   async get(userId: string): Promise<Profile> {
@@ -13,7 +13,10 @@ export const profileRepository = {
     if (error) throw error
     return profileSchema.parse(data)
   },
-  async update(userId: string, changes: ProfileChanges): Promise<Profile> {
+  async update(
+    userId: string,
+    changes: Partial<ProfileChanges & Pick<Profile, 'avatar_path'>>,
+  ): Promise<Profile> {
     const { data, error } = await getSupabase()
       .from('profiles')
       .update(changes)

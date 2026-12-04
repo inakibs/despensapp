@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { initials } from './profile'
+import { initials } from '@/shared/initials'
 
 describe('initials', () => {
   it.each([
