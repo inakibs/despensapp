@@ -29,7 +29,7 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   const link = (await page.getByText('/invitacion#').textContent())?.trim() ?? ''
   expect(link).toContain('/invitacion#')
 
-  const other = await (await browser.newContext({ baseURL: baseURL! })).newPage()
+  const other = await (await browser.newContext(baseURL ? { baseURL } : {})).newPage()
   await signUp(other, 'Jon Invitado', guest)
   await other.goto(link)
   await other.getByRole('button', { name: 'Aceptar invitación' }).click()
