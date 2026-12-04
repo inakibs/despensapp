@@ -2,6 +2,7 @@ import { useLoad } from '@/shared/composables/useLoad'
 import { sessionUserId } from '@/core/auth/session'
 import { readContext, saveContext } from './activeContext'
 import { forgetToken, pendingToken } from './pendingInvitation'
+import { avatarRepository } from '@/core/profile/avatarRepository'
 import { householdRepository as repository } from './householdRepository'
 import { isSoleOwner, type InviteRole, type Role } from './households'
 
@@ -31,9 +32,12 @@ export function useHousehold(householdId: string) {
       repository.members(householdId),
       repository.pendingInvitations(householdId),
     ])
+    const paths = members.flatMap((m) => (m.avatarPath ? [m.avatarPath] : []))
+    const avatars = await avatarRepository.urls(paths).catch(() => new Map<string, string>())
     return {
       household,
       members,
+      avatars,
       invitations,
       userId: userId(),
       soleOwner: isSoleOwner(members, userId()),
