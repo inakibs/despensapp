@@ -12,7 +12,7 @@ const failed = hasLinkError(window.location.href)
   <AuthScreen v-if="sessionUserId" title="Te damos la bienvenida">
     <p>Ya tienes tu espacio personal. Lo que guardes en él es privado.</p>
     <RouterLink class="btn" :to="{ name: 'home' }">Continuar en mi espacio personal</RouterLink>
-    <p class="text-muted">Más adelante podrás crear un hogar o unirte a uno.</p>
+    <RouterLink class="btn-ghost" :to="{ name: 'start' }">Crear o unirme a un hogar</RouterLink>
   </AuthScreen>
 
   <AuthScreen v-else-if="failed" title="El enlace ya no sirve">

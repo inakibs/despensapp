@@ -18,7 +18,8 @@
     @apply border-danger;
   }
   .btn,
-  .btn-ghost {
+  .btn-ghost,
+  .btn-danger {
     @apply flex min-h-12 w-full cursor-pointer items-center justify-center rounded-control border px-4 font-semibold disabled:cursor-default disabled:opacity-60;
   }
   .btn {
@@ -26,6 +27,18 @@
   }
   .btn-ghost {
     @apply border-border;
+  }
+  .btn-danger {
+    @apply border-danger bg-danger-surface text-danger;
+  }
+  .row {
+    @apply flex items-center justify-between gap-3 border-b border-border py-3;
+  }
+  .btn-small {
+    @apply cursor-pointer rounded-control border border-border px-3 py-1.5 text-sm whitespace-nowrap;
+  }
+  .context-home {
+    @apply border-accent bg-accent text-accent-contrast;
   }
   .link {
     @apply text-accent underline;
