@@ -11,11 +11,14 @@ async function visit(path: string, userId: string | null) {
 }
 
 describe('rutas', () => {
-  it.each(['/', '/perfil', '/salir'])('%s exige sesión', async (path) => {
-    const route = await visit(path, null)
-    expect(route.name).toBe('login')
-    expect(route.query.redirect).toBe(path)
-  })
+  it.each(['/', '/perfil', '/salir', '/espacios', '/empezar', '/hogares/x/miembros'])(
+    '%s exige sesión',
+    async (path) => {
+      const route = await visit(path, null)
+      expect(route.name).toBe('login')
+      expect(route.query.redirect).toBe(path)
+    },
+  )
 
   it.each(['/entrar', '/registro', '/recuperar'])('%s no se muestra con sesión', async (path) => {
     expect((await visit(path, 'u')).name).toBe('home')

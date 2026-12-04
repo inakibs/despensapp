@@ -53,3 +53,6 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Quienes comparten un hogar activo ven el perfil entre sí.
 - No se puede borrar la cuenta de un único propietario sin transferir antes la propiedad.
 - El borrado definitivo de hogares no existe; se archivan.
+- El aviso «authenticated_security_definer_function_executable» del asesor de Supabase es esperado en las funciones de hogares: cada una comprueba permisos y tiene pruebas.
+- El token de invitación viaja en el fragmento de la URL, se retira de la barra de direcciones y solo se conserva en `sessionStorage` hasta aceptarlo.
+- La foto de perfil se entrega aparte, con almacenamiento privado.

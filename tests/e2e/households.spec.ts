@@ -1,0 +1,51 @@
+import { expect, test, type Page } from '@playwright/test'
+import { linkSentTo } from './mailbox'
+
+async function signUp(page: Page, name: string, email: string) {
+  await page.goto('/registro')
+  await page.getByLabel('Nombre visible').fill(name)
+  await page.getByLabel('Correo').fill(email)
+  await page.getByLabel('Contraseña').fill('ejemplo123')
+  await page.getByRole('button', { name: 'Crear cuenta' }).click()
+  await expect(page.getByRole('heading', { name: 'Revisa tu correo' })).toBeVisible()
+  await page.goto(await linkSentTo(email, /confirm/i))
+  await expect(page.getByRole('heading', { name: 'Te damos la bienvenida' })).toBeVisible()
+}
+
+test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browser, baseURL }) => {
+  const owner = `owner-${Date.now()}@example.com`
+  const guest = `guest-${Date.now()}@example.com`
+
+  await signUp(page, 'Ane Propietaria', owner)
+  await page.goto('/hogares/nuevo')
+  await page.getByLabel('Nombre del hogar').fill('Casa Prueba')
+  await page.getByRole('button', { name: 'Crear hogar' }).click()
+  await expect(page.getByRole('heading', { name: 'Casa Prueba' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Miembros' }).click()
+  await page.getByRole('link', { name: 'Invitar a alguien' }).click()
+  await page.getByLabel('Correo de la persona').fill(guest)
+  await page.getByRole('button', { name: 'Crear enlace' }).click()
+  const link = (await page.getByText('/invitacion#').textContent())?.trim() ?? ''
+  expect(link).toContain('/invitacion#')
+
+  const other = await (await browser.newContext(baseURL ? { baseURL } : {})).newPage()
+  await signUp(other, 'Jon Invitado', guest)
+  await other.goto(link)
+  await other.getByRole('button', { name: 'Aceptar invitación' }).click()
+  await expect(other.getByRole('heading', { name: 'Casa Prueba' })).toBeVisible()
+  expect(other.url()).not.toContain('#')
+
+  await page.getByRole('link', { name: '← Miembros' }).click()
+  await page.getByRole('link', { name: 'Gestionar a Jon Invitado' }).click()
+  await page.getByLabel('Rol').selectOption('viewer')
+  await page.getByRole('button', { name: 'Guardar rol' }).click()
+  await expect(page.getByText('Solo lectura')).toBeVisible()
+
+  await other.reload()
+  await expect(other.getByText('Tienes acceso de solo lectura.')).toBeVisible()
+  await other.getByRole('link', { name: 'Ajustes del hogar' }).click()
+  await other.getByRole('button', { name: 'Salir del hogar' }).click()
+  await other.getByRole('button', { name: 'Salir del hogar' }).click()
+  await expect(other.getByText('Personal · solo tú')).toBeVisible()
+})
