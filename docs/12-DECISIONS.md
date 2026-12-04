@@ -38,3 +38,9 @@ La clave de frontend es `VITE_SUPABASE_PUBLISHABLE_KEY`.
 - El idioma no se edita mientras solo exista el español.
 
 Pendiente de configurar en el proyecto de producción antes de usarlo: confirmación de email, contraseña mínima de 8 con letras y números, URL del sitio y de redirección, y SMTP propio.
+
+## Entornos (2026-12-04, sustituye al punto 3)
+
+- El proyecto Supabase `cuetnbkuuiivwyvxglye` pasa a ser **desarrollo**.
+- Producción queda por crear antes de tener usuarios reales.
+- No se requiere Docker en el equipo de desarrollo; CI usa un Supabase local efímero.

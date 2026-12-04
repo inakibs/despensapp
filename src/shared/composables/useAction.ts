@@ -1,5 +1,11 @@
 import { ref } from 'vue'
 
+/** Solo identificadores del error: el mensaje podría incluir datos del usuario. */
+export function describe(cause: unknown) {
+  const { name, code, status } = (cause ?? {}) as Record<string, unknown>
+  return { name, code, status }
+}
+
 /** Estado de una acción asíncrona. El error se muestra siempre con un texto propio. */
 export function useAction() {
   const busy = ref(false)
@@ -12,7 +18,8 @@ export function useAction() {
     try {
       await action()
       return true
-    } catch {
+    } catch (cause) {
+      if (import.meta.env.DEV) console.warn('Acción fallida', describe(cause))
       error.value = message
       return false
     } finally {
