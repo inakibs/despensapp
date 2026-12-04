@@ -48,15 +48,20 @@ La especificación define el producto objetivo y un MVP con seis módulos operat
 
 ## Desarrollo
 
-Requisitos: Node 22 y Docker.
+Requisitos: Node 22. No hace falta Docker: se trabaja contra el proyecto Supabase de desarrollo.
 
 ```bash
 npm ci
-npm run db:start            # Supabase local
-cp .env.example .env.local  # pega la clave publicable local
+# Crear .env.local a partir de .env.example con la URL y la clave publicable del proyecto
+npx supabase login
+npx supabase link --project-ref cuetnbkuuiivwyvxglye
+npx supabase db push --remote --dry-run   # revisar antes de aplicar
+npx supabase db push --remote
 npm run dev
 ```
 
-Comprobaciones: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`, `npm run db:test`.
+Nunca uses `db reset` contra un proyecto en la nube: borra los datos. Crea migraciones solo como parte de un cambio revisado en el repositorio.
 
-No desarrolles contra el proyecto de producción. Las decisiones aprobadas están en `docs/12-DECISIONS.md`.
+Comprobaciones: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. Las pruebas de base de datos y de navegador usan un Supabase local con Docker y se ejecutan en GitHub Actions.
+
+Las decisiones aprobadas están en `docs/12-DECISIONS.md`.
