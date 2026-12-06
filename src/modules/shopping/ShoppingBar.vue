@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
-import { canCreate, filterProducts, fold, type Category, type Item, type Product } from './shopping'
+import {
+  canCreate,
+  filterProducts,
+  findByName,
+  fold,
+  type Category,
+  type Item,
+  type Product,
+} from './shopping'
 import { useShoppingUi } from './shoppingUi'
 
 const props = defineProps<{
@@ -37,8 +45,11 @@ function create() {
 }
 
 function submit() {
-  if (creatable.value) create()
-  else if (visible.value.length === 1 && visible.value[0]) pick(visible.value[0])
+  if (!fold(query.value)) return
+  // Un nombre exacto añade ese producto; cualquier otro texto crea uno nuevo.
+  const exact = findByName(props.products, query.value, (p) => p.name)
+  if (exact) pick(exact)
+  else create()
 }
 
 function close() {
