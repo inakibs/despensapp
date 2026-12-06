@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 grant execute on all functions in schema extensions to anon, authenticated;
 set search_path = public, extensions;
-select plan(20);
+select plan(22);
 
 -- a: propietario, b: lectora, c: ajeno
 insert into auth.users (id, email)
@@ -36,6 +36,8 @@ select throws_ok($$ insert into shopping_list_items (list_id, name_snapshot)
   select id, 'LECHE' from testing.ids $$, '23505', null, 'no repite producto');
 update shopping_list_items set status = 'purchased';
 select isnt_empty('select 1 from shopping_list_items where purchased_at is not null', 'fecha de compra');
+select lives_ok($$ update shopping_list_items set status = 'removed' $$, 'conserva lo quitado');
+select throws_ok($$ update shopping_list_items set status = 'otro' $$, '23514', null, 'rechaza estados desconocidos');
 select lives_ok($$ insert into household_products (household_id, name, category_id)
   select '10000000-0000-0000-0000-000000000001', 'Quinoa roja', id from product_categories limit 1 $$,
   'crea un producto del hogar');

@@ -84,3 +84,11 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Sin elección previa, Inicio abre el primer hogar; el espacio personal solo si se elige.
 - Catálogo global ampliado (~430 productos) y productos propios por hogar, que solo crean quienes pueden editar.
 - Hoja inferior con altura fija: categorías, tarjetas, buscador abajo y «Cancelar» a la derecha. Tocar una tarjeta añade el producto; si ya está pendiente, lo quita. Sin cantidades.
+
+## Compra estilo Bring (2026-12-07)
+
+- Barra inferior siempre visible (campo grande con etiqueta + «Añadir» en línea); al enfocar el campo se abre el catálogo de altura fija, que se cierra con «✕».
+- Rojo = en la lista; verde = disponible, comprado o quitado. Siempre con texto además del color.
+- Con texto escrito se busca en todo el catálogo; la categoría solo filtra sin texto. Tras añadir, el texto se limpia y la categoría se mantiene.
+- «Añadidos recientemente» incluye lo comprado y lo quitado (nuevo estado `removed`, migración 20261207000001). «Borrar» elimina la fila de verdad.
+- Se recuerdan en localStorage, por hogar y con try/catch: catálogo abierto, categoría y texto sin añadir.

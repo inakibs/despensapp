@@ -4,8 +4,9 @@ export const itemSchema = z.object({
   id: z.string(),
   name_snapshot: z.string(),
   note: z.string().nullable(),
-  status: z.enum(['pending', 'purchased']),
+  status: z.enum(['pending', 'purchased', 'removed']),
   purchased_at: z.string().nullable(),
+  updated_at: z.string(),
   product_categories: z.object({ icon: z.string() }).nullable(),
 })
 export type Item = z.infer<typeof itemSchema>
@@ -45,11 +46,12 @@ export function findByName<T>(list: T[], name: string, nameOf: (entry: T) => str
   return list.find((entry) => fold(nameOf(entry)) === fold(name))
 }
 
-/** Filtra por categoría y texto; primero los que empiezan por lo escrito. */
+/** Con texto se busca en todo el catálogo; la categoría solo filtra cuando no hay texto. */
 export function filterProducts(products: Product[], categoryId: string | null, query: string) {
   const q = fold(query)
+  const category = q ? null : categoryId
   return products
-    .filter((p) => (!categoryId || p.categoryId === categoryId) && fold(p.name).includes(q))
+    .filter((p) => (!category || p.categoryId === category) && fold(p.name).includes(q))
     .sort((a, b) => {
       const starts = Number(fold(b.name).startsWith(q)) - Number(fold(a.name).startsWith(q))
       return starts || a.name.localeCompare(b.name, 'es')
@@ -63,8 +65,8 @@ export function splitItems(items: Item[]) {
   return {
     pending: items.filter((item) => item.status === 'pending'),
     recent: items
-      .filter((item) => item.status === 'purchased')
-      .sort((a, b) => (b.purchased_at ?? '').localeCompare(a.purchased_at ?? ''))
+      .filter((item) => item.status !== 'pending')
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
       .slice(0, RECENT),
   }
 }

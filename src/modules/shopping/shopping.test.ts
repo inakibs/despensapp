@@ -9,12 +9,13 @@ import {
   type Product,
 } from './shopping'
 
-const item = (name: string, purchased_at: string | null): Item => ({
+const item = (name: string, updated_at: string, status: Item['status'] = 'purchased'): Item => ({
   id: name,
   name_snapshot: name,
   note: null,
-  status: purchased_at ? 'purchased' : 'pending',
-  purchased_at,
+  status,
+  purchased_at: null,
+  updated_at,
   product_categories: null,
 })
 const product = (name: string, categoryId = 'c1'): Product => ({
@@ -30,11 +31,11 @@ describe('compra', () => {
     expect(findByName(['Pan'], 'Pan de molde', (name) => name)).toBeUndefined()
   })
 
-  it('separa pendientes y ordena lo comprado más reciente primero', () => {
+  it('separa pendientes y ordena lo comprado o quitado más reciente primero', () => {
     const { pending, recent } = splitItems([
       item('a', '2026-01-01'),
-      item('b', null),
-      item('c', '2026-02-01'),
+      item('b', '2026-03-01', 'pending'),
+      item('c', '2026-02-01', 'removed'),
     ])
     expect(pending.map((i) => i.id)).toEqual(['b'])
     expect(recent.map((i) => i.id)).toEqual(['c', 'a'])
@@ -47,6 +48,8 @@ describe('compra', () => {
       'Salsa de tomate',
     ])
     expect(filterProducts(all, 'c2', '').map((p) => p.name)).toEqual(['Pan'])
+    // Con texto, la categoría elegida no limita la búsqueda.
+    expect(filterProducts(all, 'c2', 'tomat')).toHaveLength(2)
   })
 
   it('solo ofrece crear lo que no existe', () => {

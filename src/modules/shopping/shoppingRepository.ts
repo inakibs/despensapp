@@ -23,7 +23,7 @@ export const shoppingRepository = {
   },
   async items(listId: string) {
     const { data, error } = await items()
-      .select('id, name_snapshot, note, status, purchased_at, product_categories(icon)')
+      .select('id, name_snapshot, note, status, purchased_at, updated_at, product_categories(icon)')
       .eq('list_id', listId)
       .order('created_at')
     if (error) throw error
