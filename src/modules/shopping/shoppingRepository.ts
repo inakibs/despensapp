@@ -85,8 +85,4 @@ export const shoppingRepository = {
     const { error } = await items().update({ status }).eq('id', id).select('id').single()
     if (error) throw error
   },
-  async remove(id: string) {
-    const { error } = await items().delete().eq('id', id).select('id').single()
-    if (error) throw error
-  },
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import AppNotice from '@/shared/components/AppNotice.vue'
 import LoadState from '@/shared/components/LoadState.vue'
 import { useAction } from '@/shared/composables/useAction'
@@ -9,10 +9,9 @@ import { splitItems } from './shopping'
 import { useShopping } from './useShopping'
 
 const props = defineProps<{ householdId: string; readonly: boolean }>()
-const { data, loading, failed, load, pick, create, toggle, remove } = useShopping(props.householdId)
+const { data, loading, failed, load, pick, create, toggle } = useShopping(props.householdId)
 const { busy, error, run } = useAction()
 const online = useOnline()
-const editing = ref(false)
 const lists = computed(() => splitItems(data.value?.items ?? []))
 const disabled = computed(() => props.readonly || busy.value || !online.value)
 
@@ -30,7 +29,7 @@ function createProduct(name: string, categoryId: string | null) {
 </script>
 
 <template>
-  <section class="grid gap-4 pb-4" aria-label="Lista de la compra">
+  <section class="grid gap-4 pb-24" aria-label="Lista de la compra">
     <AppNotice v-if="error" tone="error">{{ error }}</AppNotice>
     <LoadState :loading="loading" :failed="failed" @retry="load">
       <h2 class="font-semibold">Por comprar · {{ lists.pending.length }}</h2>
@@ -54,34 +53,24 @@ function createProduct(name: string, categoryId: string | null) {
         </li>
       </ul>
 
+      <h2 class="font-semibold">Añadidos recientemente</h2>
       <p v-if="!lists.recent.length" class="text-muted">Aquí aparecerá lo que compres o quites.</p>
-      <template v-else>
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="font-semibold">Añadidos recientemente</h2>
-          <button v-if="!readonly" class="btn-small" type="button" @click="editing = !editing">
-            {{ editing ? 'Hecho' : 'Borrar' }}
+      <ul v-else class="tiles">
+        <li v-for="item in lists.recent" :key="item.id">
+          <button
+            class="tile tile-green"
+            type="button"
+            :disabled="disabled"
+            :aria-label="`Volver a añadir: ${item.name_snapshot}`"
+            @click="attempt(() => toggle(item))"
+          >
+            <span class="text-3xl" aria-hidden="true">
+              {{ item.product_categories?.icon ?? '🛒' }}
+            </span>
+            <span>{{ item.name_snapshot }}</span>
           </button>
-        </div>
-        <ul class="tiles">
-          <li v-for="item in lists.recent" :key="item.id">
-            <button
-              class="tile tile-green"
-              type="button"
-              :disabled="disabled"
-              :aria-label="`${editing ? 'Quitar de la lista' : 'Volver a añadir'}: ${item.name_snapshot}`"
-              @click="attempt(() => (editing ? remove(item) : toggle(item)))"
-            >
-              <span class="text-3xl" aria-hidden="true">
-                {{ editing ? '✕' : (item.product_categories?.icon ?? '🛒') }}
-              </span>
-              <span>{{ item.name_snapshot }}</span>
-              <small>{{
-                editing ? 'borrar' : item.status === 'purchased' ? '✓ comprado' : 'quitado'
-              }}</small>
-            </button>
-          </li>
-        </ul>
-      </template>
+        </li>
+      </ul>
 
       <ShoppingBar
         v-if="data && !readonly"

@@ -49,7 +49,13 @@ function close() {
 </script>
 
 <template>
-  <div class="bar" role="region" aria-label="Añadir productos" @keydown.esc="close">
+  <div v-if="open" class="bar-backdrop" aria-hidden="true" @click="close"></div>
+  <div
+    :class="open ? 'bar-open' : 'bar-closed'"
+    role="region"
+    aria-label="Añadir productos"
+    @keydown.esc="close"
+  >
     <template v-if="open">
       <div class="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Categorías">
         <button
@@ -95,8 +101,10 @@ function close() {
             <small v-if="inList(product)">✓ en la lista</small>
           </button>
         </li>
+        <li v-if="!visible.length && !creatable" class="col-span-full text-muted">
+          Sin resultados.
+        </li>
       </ul>
-      <p v-if="!visible.length && !creatable" class="text-muted">Sin resultados.</p>
     </template>
 
     <form class="flex gap-2" @submit.prevent="submit">

@@ -17,30 +17,26 @@ async function open(householdId: string | null) {
 <template>
   <AuthScreen title="¿Dónde quieres estar?">
     <LoadState :loading="loading" :failed="failed" @retry="load">
-      <ul>
-        <li class="row">
-          <span
-            ><strong>Personal</strong><span class="block text-sm text-muted">Solo tú</span></span
-          >
-          <button class="btn-small" type="button" aria-label="Abrir personal" @click="open(null)">
-            Abrir
+      <ul class="grid gap-2">
+        <li>
+          <button class="space-card" type="button" @click="open(null)">
+            <span class="min-w-0">
+              <strong>Personal</strong>
+              <span class="block text-sm text-muted">Solo tú</span>
+            </span>
+            <span class="text-2xl text-muted" aria-hidden="true">›</span>
           </button>
         </li>
-        <li v-for="household in data?.households" :key="household.id" class="row">
-          <span class="min-w-0 break-words">
-            <strong>{{ household.name }}</strong>
-            <span class="block text-sm text-muted">
-              {{ ROLE_LABELS[household.role]
-              }}{{ household.status === 'archived' ? ' · Archivado' : '' }}
+        <li v-for="household in data?.households" :key="household.id">
+          <button class="space-card" type="button" @click="open(household.id)">
+            <span class="min-w-0 break-words">
+              <strong>{{ household.name }}</strong>
+              <span class="block text-sm text-muted">
+                {{ ROLE_LABELS[household.role]
+                }}{{ household.status === 'archived' ? ' · Archivado' : '' }}
+              </span>
             </span>
-          </span>
-          <button
-            class="btn-small"
-            type="button"
-            :aria-label="`Abrir ${household.name}`"
-            @click="open(household.id)"
-          >
-            Abrir
+            <span class="text-2xl text-muted" aria-hidden="true">›</span>
           </button>
         </li>
       </ul>

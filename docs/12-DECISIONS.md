@@ -92,3 +92,9 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Con texto escrito se busca en todo el catálogo; la categoría solo filtra sin texto. Tras añadir, el texto se limpia y la categoría se mantiene.
 - «Añadidos recientemente» incluye lo comprado y lo quitado (nuevo estado `removed`, migración 20261207000001). «Borrar» elimina la fila de verdad.
 - Se recuerdan en localStorage, por hogar y con try/catch: catálogo abierto, categoría y texto sin añadir.
+
+## Bottom sheet y panel de espacios (2026-12-07)
+
+- El catálogo abierto es un bottom sheet en móvil (con fondo atenuado) y un panel lateral derecho en escritorio; cerrado, la barra queda fija sobre la navegación.
+- «Añadidos recientemente» sin etiquetas ni botón de borrar; tocar una tarjeta la devuelve a la lista.
+- En «¿Dónde quieres estar?» cada espacio es una tarjeta entera clicable con un chevron, sin botón «Abrir».
