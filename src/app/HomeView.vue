@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import { useSpaces } from '@/core/households/useHouseholds'
+import ShoppingList from '@/modules/shopping/ShoppingList.vue'
 import AppNotice from '@/shared/components/AppNotice.vue'
 import LoadState from '@/shared/components/LoadState.vue'
 import OfflineNotice from '@/shared/components/OfflineNotice.vue'
@@ -22,33 +23,17 @@ const { data, loading, failed, load } = useSpaces()
         <AppNotice v-else-if="data.active.role === 'viewer'" tone="info">
           Tienes acceso de solo lectura.
         </AppNotice>
-        <RouterLink
-          class="btn-ghost"
-          :to="{ name: 'household-members', params: { id: data.active.id } }"
-        >
-          Miembros
-        </RouterLink>
-        <RouterLink
-          class="btn-ghost"
-          :to="{ name: 'household-settings', params: { id: data.active.id } }"
-        >
-          Ajustes del hogar
-        </RouterLink>
       </template>
-      <div class="grid gap-3 border-y border-border py-7">
-        <strong>Todavía no hay nada aquí</strong>
-        <p class="text-muted">
-          Compras, despensa y recetas irán apareciendo en próximas versiones.
-        </p>
-        <RouterLink
-          v-if="data && !data.households.length"
-          class="btn-ghost"
-          :to="{ name: 'start' }"
-        >
-          Crear o unirme a un hogar
-        </RouterLink>
-        <RouterLink class="btn-ghost" :to="{ name: 'profile' }">Completar mi perfil</RouterLink>
-      </div>
+      <ShoppingList
+        :key="data?.active?.id ?? 'personal'"
+        :household-id="data?.active?.id"
+        :readonly="
+          !!data?.active && (data.active.role === 'viewer' || data.active.status === 'archived')
+        "
+      />
+      <RouterLink v-if="data && !data.households.length" class="btn-ghost" :to="{ name: 'start' }">
+        Crear o unirme a un hogar
+      </RouterLink>
     </LoadState>
   </main>
 </template>

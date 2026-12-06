@@ -16,6 +16,6 @@ describe('navegación', () => {
   })
 
   it('deja sin enlace lo que aún no existe', () => {
-    expect(tabItems(true).find((item) => item.label === 'Compra')?.route).toBeUndefined()
+    expect(tabItems(true).find((item) => item.label === 'Calendario')?.route).toBeUndefined()
   })
 })

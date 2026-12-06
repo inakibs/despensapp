@@ -62,6 +62,15 @@
   .soon {
     @apply opacity-60;
   }
+  .tiles {
+    @apply grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2;
+  }
+  .tile {
+    @apply grid h-full min-h-24 w-full cursor-pointer place-content-center justify-items-center gap-1 rounded-xl border border-border p-2 text-center break-words disabled:cursor-default;
+  }
+  .tile-pending {
+    @apply border-accent bg-accent text-accent-contrast;
+  }
   .link {
     @apply text-accent underline;
   }

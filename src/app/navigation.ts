@@ -2,7 +2,8 @@
 export interface NavItem {
   label: string
   icon: string
-  route?: 'home' | 'more' | 'profile' | 'spaces' | 'household-members' | 'household-settings'
+  route?:
+    'home' | 'shopping' | 'more' | 'profile' | 'spaces' | 'household-members' | 'household-settings'
 }
 
 const icons = {
@@ -27,7 +28,7 @@ const home: NavItem = { label: 'Inicio', icon: icons.home, route: 'home' }
 export function tabItems(inHousehold: boolean): NavItem[] {
   return [
     home,
-    { label: 'Compra', icon: icons.cart },
+    { label: 'Compra', icon: icons.cart, route: 'shopping' },
     ...(inHousehold
       ? [{ label: 'Hogar', icon: icons.people, route: 'household-members' } as const]
       : []),
@@ -43,7 +44,7 @@ export function sideGroups(inHousehold: boolean): { title?: string; items: NavIt
     {
       title: 'Organización',
       items: [
-        { label: 'Compras', icon: icons.cart },
+        { label: 'Compras', icon: icons.cart, route: 'shopping' },
         { label: 'Despensa', icon: icons.box },
         { label: 'Recetas', icon: icons.book },
         { label: 'Planificación', icon: icons.calendar },
