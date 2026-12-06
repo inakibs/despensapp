@@ -26,6 +26,7 @@ test('registro, confirmación, perfil, salida y recuperación sin hogar', async 
   await page.getByRole('link', { name: 'Continuar en mi espacio personal' }).click()
   await expect(page.getByText('Personal · solo tú')).toBeVisible()
 
+  await page.getByRole('link', { name: 'Más' }).click()
   await page.getByRole('link', { name: 'Perfil', exact: true }).click()
   await expect(page.getByLabel('Nombre visible')).toHaveValue('Ane Prueba')
   await page.getByLabel('Nombre visible').fill('Ane Cambiada')

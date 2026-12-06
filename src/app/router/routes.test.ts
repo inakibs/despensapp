@@ -11,7 +11,7 @@ async function visit(path: string, userId: string | null) {
 }
 
 describe('rutas', () => {
-  it.each(['/', '/perfil', '/salir', '/espacios', '/empezar', '/hogares/x/miembros'])(
+  it.each(['/', '/perfil', '/salir', '/espacios', '/mas', '/empezar', '/hogares/x/miembros'])(
     '%s exige sesión',
     async (path) => {
       const route = await visit(path, null)

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import ContextBadge from '@/core/households/components/ContextBadge.vue'
 import { useSpaces } from '@/core/households/useHouseholds'
 import AppNotice from '@/shared/components/AppNotice.vue'
 import LoadState from '@/shared/components/LoadState.vue'
@@ -12,10 +11,6 @@ const { data, loading, failed, load } = useSpaces()
 </script>
 
 <template>
-  <header class="topbar">
-    <RouterLink class="link" :to="{ name: 'profile' }">Perfil</RouterLink>
-    <ContextBadge v-if="data" :name="data.active?.name" />
-  </header>
   <main class="screen">
     <OfflineNotice v-if="!online" />
     <LoadState :loading="loading" :failed="failed" @retry="load">
