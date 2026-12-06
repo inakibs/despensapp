@@ -25,8 +25,8 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   // La compra del hogar: añadir en portada.
   await page.getByRole('button', { name: 'Añadir producto' }).click()
   const sheet = page.getByRole('dialog', { name: 'Añadir productos' })
-  await sheet.getByRole('button', { name: /^.{1,3}\s*Leche$/ }).click()
-  await expect(sheet.getByRole('button', { name: /Leche/, pressed: true })).toBeVisible()
+  await sheet.getByRole('button', { name: 'Leche', exact: true }).click()
+  await expect(sheet.getByRole('button', { name: /^Leche/, pressed: true })).toBeVisible()
   await sheet.getByLabel('Buscar o crear producto').fill('quinoa roja')
   await sheet.getByRole('button', { name: 'Crear «quinoa roja»' }).click()
   await sheet.getByRole('button', { name: 'Cancelar' }).click()
