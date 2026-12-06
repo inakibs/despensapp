@@ -4,6 +4,7 @@ import { RouterView, useRoute, useRouter } from 'vue-router'
 import { sessionUserId } from '@/core/auth/session'
 import AppNotice from '@/shared/components/AppNotice.vue'
 import { configError } from './configError'
+import AppShell from './layouts/AppShell.vue'
 
 const misconfigured = configError()
 const route = useRoute()
@@ -19,5 +20,8 @@ watch(sessionUserId, (id) => {
   <main v-if="misconfigured" class="screen">
     <AppNotice tone="error">{{ misconfigured }}. Revisa .env.local y reinicia.</AppNotice>
   </main>
+  <AppShell v-else-if="route.meta.shell && sessionUserId">
+    <RouterView :key="route.path" />
+  </AppShell>
   <RouterView v-else />
 </template>

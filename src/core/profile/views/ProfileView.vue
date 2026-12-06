@@ -7,11 +7,13 @@ import OfflineNotice from '@/shared/components/OfflineNotice.vue'
 import { useAction } from '@/shared/composables/useAction'
 import { useOnline } from '@/shared/composables/useOnline'
 import UserAvatar from '@/shared/components/UserAvatar.vue'
+import { imageProblem } from '../avatarImage'
 import { useProfile } from '../useProfile'
 
 const { profile, avatarUrl, loading, failed, load, save, changeAvatar } = useProfile()
 const photo = useAction()
 const fileId = useId()
+const rejected = ref<string | null>(null)
 const { busy, error, run } = useAction()
 const online = useOnline()
 const name = ref('')
@@ -24,14 +26,13 @@ async function pick(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ''
-  if (file) await upload(file)
+  if (!file) return
+  rejected.value = imageProblem(file)
+  if (!rejected.value) await upload(file)
 }
 
 const upload = (file: File | null) =>
-  photo.run(
-    () => changeAvatar(file),
-    'No se pudo cambiar la foto. Usa JPG, PNG o WebP de hasta 10 MB.',
-  )
+  photo.run(() => changeAvatar(file), 'No se pudo guardar la foto. Inténtalo de nuevo.')
 
 // Cambiar la foto no debe pisar lo que se esté editando en el formulario.
 const stop = watch(profile, (value) => {
@@ -52,10 +53,6 @@ async function submit() {
 </script>
 
 <template>
-  <header class="topbar">
-    <RouterLink class="link" :to="{ name: 'home' }">← Inicio</RouterLink>
-    <span class="context">Personal · solo tú</span>
-  </header>
   <main class="screen">
     <h1 class="text-2xl font-semibold">Perfil</h1>
     <OfflineNotice v-if="!online" />
@@ -68,7 +65,9 @@ async function submit() {
       <AppNotice v-if="saved" tone="info">Cambios guardados.</AppNotice>
       <AppNotice v-if="error" tone="error">{{ error }}</AppNotice>
       <UserAvatar :name="profile?.display_name ?? null" :url="avatarUrl" />
-      <AppNotice v-if="photo.error.value" tone="error">{{ photo.error.value }}</AppNotice>
+      <AppNotice v-if="rejected || photo.error.value" tone="error">
+        {{ rejected || photo.error.value }}
+      </AppNotice>
       <div class="grid gap-1">
         <label :for="fileId" class="text-sm font-medium">
           {{ photo.busy.value ? 'Subiendo…' : 'Elegir foto' }}

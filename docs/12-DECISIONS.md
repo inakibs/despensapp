@@ -57,3 +57,9 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - El token de invitación viaja en el fragmento de la URL, se retira de la barra de direcciones y solo se conserva en `sessionStorage` hasta aceptarlo.
 - Foto de perfil en bucket privado `avatars`: JPEG recortado a 512 px en el navegador (sin metadatos), URL firmada de 1 hora.
 - Pendiente: borrar los archivos al eliminar una cuenta, cuando exista esa función.
+
+## Fase 3: navegación (2026-12-06)
+
+- Menú completo; los módulos sin construir aparecen como «pronto», sin enlace. Gastos y Salud no se muestran.
+- Barra inferior en móvil con «Más»; barra lateral desde 1024 px.
+- Iconos de línea propios en `src/app/navigation.ts`, sin dependencia de Lucide por ahora.

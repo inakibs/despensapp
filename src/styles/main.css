@@ -3,7 +3,7 @@
 
 @layer components {
   .screen {
-    @apply mx-auto grid w-full max-w-sm content-start gap-4 px-5 py-8;
+    @apply mx-auto grid w-full max-w-sm content-start gap-4 px-5 py-8 lg:max-w-xl;
   }
   .topbar {
     @apply mx-auto flex w-full max-w-sm items-center justify-between gap-2 border-b border-border px-5 py-3;
@@ -39,6 +39,28 @@
   }
   .context-home {
     @apply border-accent bg-accent text-accent-contrast;
+  }
+  .tab {
+    @apply flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs text-muted;
+  }
+  .side-item {
+    @apply flex items-center gap-2.5 rounded-control px-2 py-2 text-muted;
+  }
+  .tab[aria-current='page'],
+  .side-item[aria-current='page'] {
+    @apply bg-surface-raised font-semibold text-accent;
+  }
+  .tab .item-label {
+    @apply text-center leading-tight;
+  }
+  .tab small {
+    @apply block text-[0.65rem];
+  }
+  .side-item small {
+    @apply ml-1;
+  }
+  .soon {
+    @apply opacity-60;
   }
   .link {
     @apply text-accent underline;

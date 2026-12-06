@@ -7,13 +7,16 @@ export function squareCrop(width: number, height: number) {
   return { x: (width - side) / 2, y: (height - side) / 2, side }
 }
 
-export function checkImage(file: Pick<File, 'type' | 'size'>) {
-  if (!TYPES.includes(file.type) || file.size > MAX_INPUT) throw new Error('Imagen no válida')
+export function imageProblem(file: Pick<File, 'type' | 'size'>): string | null {
+  if (!TYPES.includes(file.type)) return 'Ese formato no sirve. Usa JPG, PNG o WebP.'
+  if (file.size > MAX_INPUT) return 'La imagen supera los 10 MB.'
+  return null
 }
 
 /** Recorta en cuadrado y vuelve a codificar, lo que descarta los metadatos (ubicación). */
 export async function toAvatar(file: File): Promise<Blob> {
-  checkImage(file)
+  const problem = imageProblem(file)
+  if (problem) throw new Error(problem)
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
   const { x, y, side } = squareCrop(bitmap.width, bitmap.height)
   const canvas = document.createElement('canvas')

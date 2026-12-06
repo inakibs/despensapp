@@ -4,9 +4,10 @@ import { authGuard } from './guard'
 
 const guest = { guestOnly: true }
 const auth = { requiresAuth: true }
+const shell = { requiresAuth: true, shell: true }
 
 export const routes: RouteRecordRaw[] = [
-  { path: '/', name: 'home', meta: auth, component: () => import('@/app/HomeView.vue') },
+  { path: '/', name: 'home', meta: shell, component: () => import('@/app/HomeView.vue') },
   {
     path: '/registro',
     name: 'register',
@@ -39,9 +40,10 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/perfil',
     name: 'profile',
-    meta: auth,
+    meta: shell,
     component: () => import('@/core/profile/views/ProfileView.vue'),
   },
+  { path: '/mas', name: 'more', meta: shell, component: () => import('@/app/MoreView.vue') },
   {
     path: '/salir',
     name: 'logout',
@@ -57,7 +59,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/espacios',
     name: 'spaces',
-    meta: auth,
+    meta: shell,
     component: () => import('@/core/households/views/SpacesView.vue'),
   },
   {
@@ -75,25 +77,25 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/hogares/:id/miembros',
     name: 'household-members',
-    meta: auth,
+    meta: shell,
     component: () => import('@/core/households/views/MembersView.vue'),
   },
   {
     path: '/hogares/:id/miembros/:userId',
     name: 'household-member',
-    meta: auth,
+    meta: shell,
     component: () => import('@/core/households/views/MemberView.vue'),
   },
   {
     path: '/hogares/:id/invitar',
     name: 'household-invite',
-    meta: auth,
+    meta: shell,
     component: () => import('@/core/households/views/InviteView.vue'),
   },
   {
     path: '/hogares/:id/ajustes',
     name: 'household-settings',
-    meta: auth,
+    meta: shell,
     component: () => import('@/core/households/views/SettingsView.vue'),
   },
   // Sin guard: sin sesión la vista explica que hay que entrar.
