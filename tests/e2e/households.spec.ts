@@ -23,13 +23,19 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await expect(page.getByRole('heading', { name: 'Casa Prueba' })).toBeVisible()
 
   // La compra del hogar: añadir en portada.
-  await page.getByRole('button', { name: 'Añadir producto' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Añadir productos' })
+  const sheet = page.getByRole('region', { name: 'Añadir productos' })
+  await sheet.getByLabel('Añadir producto', { exact: true }).click()
   await sheet.getByRole('button', { name: 'Leche', exact: true }).click()
   await expect(sheet.getByRole('button', { name: /^Leche/, pressed: true })).toBeVisible()
-  await sheet.getByLabel('Buscar o crear producto').fill('quinoa roja')
+  await sheet.getByLabel('Añadir producto', { exact: true }).fill('quinoa roja')
   await sheet.getByRole('button', { name: 'Crear «quinoa roja»' }).click()
-  await sheet.getByRole('button', { name: 'Cancelar' }).click()
+  // El texto sin añadir y el catálogo abierto sobreviven a una recarga.
+  await sheet.getByLabel('Añadir producto', { exact: true }).fill('arroz int')
+  await page.reload()
+  await expect(sheet.getByLabel('Añadir producto', { exact: true })).toHaveValue('arroz int')
+  await sheet.getByRole('button', { name: 'Cerrar catálogo' }).click()
+  // Quitar de la lista lo deja en «Añadidos recientemente».
+  await page.getByRole('button', { name: 'Marcar comprado: Quinoa roja' }).waitFor()
   await expect(page.getByRole('button', { name: 'Marcar comprado: Leche' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Marcar comprado: Quinoa roja' })).toBeVisible()
 
@@ -75,7 +81,7 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
 
   await other.reload()
   await expect(other.getByText('Tienes acceso de solo lectura.')).toBeVisible()
-  await expect(other.getByRole('button', { name: 'Añadir producto' })).toBeHidden()
+  await expect(other.getByRole('region', { name: 'Añadir productos' })).toBeHidden()
   await other.getByRole('link', { name: 'Más' }).click()
   await other.getByRole('link', { name: 'Ajustes del hogar' }).click()
   await other.getByRole('button', { name: 'Salir del hogar' }).click()

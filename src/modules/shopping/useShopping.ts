@@ -24,7 +24,7 @@ export function useShopping(householdId: string) {
     const current = state.data.value
     if (!current) return
     const existing = findByName(current.items, product.name, (item) => item.name_snapshot)
-    if (existing?.status === 'pending') await repository.remove(existing.id)
+    if (existing?.status === 'pending') await repository.setStatus(existing.id, 'removed')
     else if (existing) await repository.setStatus(existing.id, 'pending')
     else
       await repository.add(current.listId, {

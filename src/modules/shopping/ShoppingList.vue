@@ -4,7 +4,7 @@ import AppNotice from '@/shared/components/AppNotice.vue'
 import LoadState from '@/shared/components/LoadState.vue'
 import { useAction } from '@/shared/composables/useAction'
 import { useOnline } from '@/shared/composables/useOnline'
-import ProductSheet from './ProductSheet.vue'
+import ShoppingBar from './ShoppingBar.vue'
 import { splitItems } from './shopping'
 import { useShopping } from './useShopping'
 
@@ -13,7 +13,6 @@ const { data, loading, failed, load, pick, create, toggle, remove } = useShoppin
 const { busy, error, run } = useAction()
 const online = useOnline()
 const editing = ref(false)
-const sheetOpen = ref(false)
 const lists = computed(() => splitItems(data.value?.items ?? []))
 const disabled = computed(() => props.readonly || busy.value || !online.value)
 
@@ -31,15 +30,17 @@ function createProduct(name: string, categoryId: string | null) {
 </script>
 
 <template>
-  <section class="grid gap-4" aria-label="Lista de la compra">
+  <section class="grid gap-4 pb-4" aria-label="Lista de la compra">
     <AppNotice v-if="error" tone="error">{{ error }}</AppNotice>
     <LoadState :loading="loading" :failed="failed" @retry="load">
       <h2 class="font-semibold">Por comprar · {{ lists.pending.length }}</h2>
-      <p v-if="!lists.pending.length" class="text-muted">No falta nada.</p>
+      <p v-if="!lists.pending.length" class="text-muted">
+        No falta nada. Escribe abajo para añadir productos.
+      </p>
       <ul v-else class="tiles">
         <li v-for="item in lists.pending" :key="item.id">
           <button
-            class="tile tile-pending"
+            class="tile tile-red"
             type="button"
             :disabled="disabled"
             :aria-label="`Marcar comprado: ${item.name_snapshot}`"
@@ -53,17 +54,18 @@ function createProduct(name: string, categoryId: string | null) {
         </li>
       </ul>
 
-      <template v-if="lists.recent.length">
+      <p v-if="!lists.recent.length" class="text-muted">Aquí aparecerá lo que compres o quites.</p>
+      <template v-else>
         <div class="flex items-center justify-between gap-2">
-          <h2 class="font-semibold">Usados hace poco</h2>
+          <h2 class="font-semibold">Añadidos recientemente</h2>
           <button v-if="!readonly" class="btn-small" type="button" @click="editing = !editing">
-            {{ editing ? 'Hecho' : 'Quitar' }}
+            {{ editing ? 'Hecho' : 'Borrar' }}
           </button>
         </div>
         <ul class="tiles">
           <li v-for="item in lists.recent" :key="item.id">
             <button
-              class="tile"
+              class="tile tile-green"
               type="button"
               :disabled="disabled"
               :aria-label="`${editing ? 'Quitar de la lista' : 'Volver a añadir'}: ${item.name_snapshot}`"
@@ -73,30 +75,23 @@ function createProduct(name: string, categoryId: string | null) {
                 {{ editing ? '✕' : (item.product_categories?.icon ?? '🛒') }}
               </span>
               <span>{{ item.name_snapshot }}</span>
-              <small class="text-muted">{{ editing ? 'quitar' : '✓ comprado' }}</small>
+              <small>{{
+                editing ? 'borrar' : item.status === 'purchased' ? '✓ comprado' : 'quitado'
+              }}</small>
             </button>
           </li>
         </ul>
       </template>
 
-      <button
+      <ShoppingBar
         v-if="data && !readonly"
-        class="fab"
-        type="button"
-        aria-label="Añadir producto"
-        @click="sheetOpen = true"
-      >
-        +
-      </button>
-      <ProductSheet
-        v-if="sheetOpen && data"
+        :household-id="householdId"
         :products="data.products"
         :categories="data.categories"
         :items="data.items"
         :disabled="disabled"
         @pick="(product) => attempt(() => pick(product))"
         @create="createProduct"
-        @close="sheetOpen = false"
       />
     </LoadState>
   </section>
