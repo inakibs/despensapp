@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
-import { canCreate, filterProducts, fold, type Category, type Item, type Product } from './shopping'
+import {
+  canCreate,
+  filterProducts,
+  findByName,
+  fold,
+  type Category,
+  type Item,
+  type Product,
+} from './shopping'
 import { useShoppingUi } from './shoppingUi'
 
 const props = defineProps<{
