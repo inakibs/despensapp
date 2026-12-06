@@ -74,24 +74,39 @@ function close() {
     @keydown.esc="close"
   >
     <template v-if="open">
-      <div class="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Categorías">
-        <button
-          class="chip"
-          type="button"
-          :aria-pressed="categoryId === null"
-          @click="categoryId = null"
+      <div class="flex items-start gap-2">
+        <div
+          class="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1"
+          role="group"
+          aria-label="Categorías"
         >
-          Todo
-        </button>
+          <button
+            class="chip"
+            type="button"
+            :aria-pressed="categoryId === null"
+            @click="categoryId = null"
+          >
+            Todo
+          </button>
+          <button
+            v-for="category in categories"
+            :key="category.id"
+            class="chip"
+            type="button"
+            :aria-pressed="categoryId === category.id"
+            @click="categoryId = category.id"
+          >
+            {{ category.icon }} {{ category.name }}
+          </button>
+        </div>
+
         <button
-          v-for="category in categories"
-          :key="category.id"
-          class="chip"
+          class="btn-ghost hidden min-h-10 min-w-10 px-0 lg:inline-block"
           type="button"
-          :aria-pressed="categoryId === category.id"
-          @click="categoryId = category.id"
+          aria-label="Cerrar catálogo"
+          @click="close"
         >
-          {{ category.icon }} {{ category.name }}
+          ✕
         </button>
       </div>
 
@@ -142,7 +157,7 @@ function close() {
       <button class="btn min-h-12" type="submit" :disabled="disabled">Añadir</button>
       <button
         v-if="open"
-        class="btn-ghost min-h-12 min-w-12 px-0"
+        class="btn-ghost min-h-12 min-w-12 px-0 lg:hidden"
         type="button"
         aria-label="Cerrar catálogo"
         @click="close"
