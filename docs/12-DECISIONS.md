@@ -77,3 +77,10 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - `db-deploy.yml` aplica las migraciones al fusionar en `main`, previa simulación.
 - Usa el environment `supabase-dev` con los secretos `SUPABASE_ACCESS_TOKEN` y `SUPABASE_DB_PASSWORD`; nunca en el código ni en el chat.
 - Producción real tendrá su propio environment con revisores obligatorios.
+
+## Compra del hogar y selector (2026-12-06)
+
+- Personal queda para salud (desactivada); la compra existe solo en el hogar. Sin lista personal.
+- Sin elección previa, Inicio abre el primer hogar; el espacio personal solo si se elige.
+- Catálogo global ampliado (~430 productos) y productos propios por hogar, que solo crean quienes pueden editar.
+- Hoja inferior con altura fija: categorías, tarjetas, buscador abajo y «Cancelar» a la derecha. Tocar una tarjeta añade el producto; si ya está pendiente, lo quita. Sin cantidades.

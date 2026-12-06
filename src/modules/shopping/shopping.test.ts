@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { findByName, splitItems, type Item } from './shopping'
+import {
+  canCreate,
+  filterProducts,
+  findByName,
+  splitItems,
+  tidy,
+  type Item,
+  type Product,
+} from './shopping'
 
 const item = (name: string, purchased_at: string | null): Item => ({
   id: name,
@@ -8,6 +16,12 @@ const item = (name: string, purchased_at: string | null): Item => ({
   status: purchased_at ? 'purchased' : 'pending',
   purchased_at,
   product_categories: null,
+})
+const product = (name: string, categoryId = 'c1'): Product => ({
+  id: name,
+  name,
+  categoryId,
+  source: 'catalog',
 })
 
 describe('compra', () => {
@@ -24,5 +38,25 @@ describe('compra', () => {
     ])
     expect(pending.map((i) => i.id)).toEqual(['b'])
     expect(recent.map((i) => i.id)).toEqual(['c', 'a'])
+  })
+
+  it('busca por texto y categoría, con los que empiezan por el texto primero', () => {
+    const all = [product('Salsa de tomate'), product('Tomates'), product('Pan', 'c2')]
+    expect(filterProducts(all, null, 'tomat').map((p) => p.name)).toEqual([
+      'Tomates',
+      'Salsa de tomate',
+    ])
+    expect(filterProducts(all, 'c2', '').map((p) => p.name)).toEqual(['Pan'])
+  })
+
+  it('solo ofrece crear lo que no existe', () => {
+    const all = [product('Leche')]
+    expect(canCreate(all, ' leche ')).toBe(false)
+    expect(canCreate(all, 'Quinoa')).toBe(true)
+    expect(canCreate(all, '   ')).toBe(false)
+  })
+
+  it('ordena el nombre nuevo', () => {
+    expect(tidy('  quinoa   roja ')).toBe('Quinoa roja')
   })
 })

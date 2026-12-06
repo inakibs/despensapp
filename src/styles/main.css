@@ -71,6 +71,27 @@
   .tile-pending {
     @apply border-accent bg-accent text-accent-contrast;
   }
+  .tile[aria-pressed='true'] {
+    @apply border-accent ring-2 ring-accent;
+  }
+  .chip {
+    @apply cursor-pointer rounded-full border border-border px-3 py-1.5 text-sm whitespace-nowrap;
+  }
+  .chip[aria-pressed='true'] {
+    @apply border-accent bg-accent text-accent-contrast;
+  }
+  .fab {
+    @apply fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 size-14 cursor-pointer rounded-full bg-accent text-3xl text-accent-contrast shadow-lg lg:bottom-6;
+  }
+  .sheet {
+    @apply fixed inset-x-0 top-auto bottom-0 m-0 h-[30rem] max-h-[90dvh] w-full max-w-none rounded-t-2xl border border-border bg-surface p-4 text-inherit sm:mx-auto sm:max-w-xl;
+  }
+  .sheet[open] {
+    @apply flex flex-col gap-3;
+  }
+  .sheet::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
   .link {
     @apply text-accent underline;
   }
