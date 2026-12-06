@@ -17,6 +17,7 @@ const props = defineProps<{
   categories: Category[]
   items: Item[]
   disabled: boolean
+  error: string | null
 }>()
 const emit = defineEmits<{
   pick: [product: Product]
@@ -45,7 +46,12 @@ function create() {
 }
 
 function submit() {
-  if (!fold(query.value)) return
+  if (!fold(query.value)) {
+    // Sin texto no hay nada que añadir: se abre el catálogo para elegir.
+    open.value = true
+    input.value?.focus()
+    return
+  }
   // Un nombre exacto añade ese producto; cualquier otro texto crea uno nuevo.
   const exact = findByName(props.products, query.value, (p) => p.name)
   if (exact) pick(exact)
@@ -118,6 +124,7 @@ function close() {
       </ul>
     </template>
 
+    <p v-if="error" class="text-danger" role="alert">{{ error }}</p>
     <form class="flex gap-2" @submit.prevent="submit">
       <label :id="labelId" class="sr-only" for="shopping-query">Añadir producto</label>
       <input
