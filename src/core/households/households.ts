@@ -27,12 +27,15 @@ export const memberSchema = z
   .object({
     user_id: z.string(),
     role: z.enum(ROLES),
-    profiles: z.object({ display_name: z.string().nullable() }).nullable(),
+    profiles: z
+      .object({ display_name: z.string().nullable(), avatar_path: z.string().nullable() })
+      .nullable(),
   })
   .transform(({ user_id, role, profiles }) => ({
     userId: user_id,
     role,
     name: profiles?.display_name ?? 'Sin nombre',
+    avatarPath: profiles?.avatar_path ?? null,
   }))
 export type Member = z.infer<typeof memberSchema>
 

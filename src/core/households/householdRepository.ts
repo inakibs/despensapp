@@ -28,7 +28,7 @@ export const householdRepository = {
   async members(householdId: string) {
     const { data, error } = await getSupabase()
       .from('household_members')
-      .select('user_id, role, profiles(display_name)')
+      .select('user_id, role, profiles(display_name, avatar_path)')
       .eq('household_id', householdId)
       .eq('status', 'active')
       .order('joined_at')

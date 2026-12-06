@@ -6,10 +6,12 @@ import FormField from '@/shared/components/FormField.vue'
 import OfflineNotice from '@/shared/components/OfflineNotice.vue'
 import { useAction } from '@/shared/composables/useAction'
 import { useOnline } from '@/shared/composables/useOnline'
-import { initials } from '../profile'
+import UserAvatar from '@/shared/components/UserAvatar.vue'
 import { useProfile } from '../useProfile'
 
-const { profile, loading, failed, load, save } = useProfile()
+const { profile, avatarUrl, loading, failed, load, save, changeAvatar } = useProfile()
+const photo = useAction()
+const fileId = useId()
 const { busy, error, run } = useAction()
 const online = useOnline()
 const name = ref('')
@@ -18,9 +20,25 @@ const saved = ref(false)
 const timezoneId = useId()
 const zones = Intl.supportedValuesOf('timeZone')
 
-watch(profile, (value) => {
-  name.value = value?.display_name ?? ''
-  timezone.value = value?.timezone ?? ''
+async function pick(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (file) await upload(file)
+}
+
+const upload = (file: File | null) =>
+  photo.run(
+    () => changeAvatar(file),
+    'No se pudo cambiar la foto. Usa JPG, PNG o WebP de hasta 10 MB.',
+  )
+
+// Cambiar la foto no debe pisar lo que se esté editando en el formulario.
+const stop = watch(profile, (value) => {
+  if (!value) return
+  stop()
+  name.value = value.display_name ?? ''
+  timezone.value = value.timezone
 })
 
 async function submit() {
@@ -49,7 +67,31 @@ async function submit() {
     <template v-else>
       <AppNotice v-if="saved" tone="info">Cambios guardados.</AppNotice>
       <AppNotice v-if="error" tone="error">{{ error }}</AppNotice>
-      <div class="avatar" aria-hidden="true">{{ initials(profile?.display_name ?? null) }}</div>
+      <UserAvatar :name="profile?.display_name ?? null" :url="avatarUrl" />
+      <AppNotice v-if="photo.error.value" tone="error">{{ photo.error.value }}</AppNotice>
+      <div class="grid gap-1">
+        <label :for="fileId" class="text-sm font-medium">
+          {{ photo.busy.value ? 'Subiendo…' : 'Elegir foto' }}
+        </label>
+        <input
+          :id="fileId"
+          class="input"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          :disabled="photo.busy.value || !online"
+          @change="pick"
+        />
+        <p class="text-sm text-muted">La ven las personas con las que compartes un hogar.</p>
+      </div>
+      <button
+        v-if="profile?.avatar_path"
+        class="btn-ghost"
+        type="button"
+        :disabled="photo.busy.value || !online"
+        @click="upload(null)"
+      >
+        Quitar foto
+      </button>
       <form class="grid gap-4" @submit.prevent="submit">
         <FormField v-model="name" label="Nombre visible" autocomplete="name" />
         <div class="grid gap-1">

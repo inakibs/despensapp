@@ -34,7 +34,7 @@ describe('permisos visibles', () => {
   })
 
   it('detecta al único propietario', () => {
-    const owner = { userId: 'a', role: 'owner' as const, name: 'A' }
+    const owner = { userId: 'a', role: 'owner' as const, name: 'A', avatarPath: null }
     expect(isSoleOwner([owner], 'a')).toBe(true)
     expect(isSoleOwner([owner, { ...owner, userId: 'b' }], 'a')).toBe(false)
   })
