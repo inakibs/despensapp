@@ -63,3 +63,11 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Menú completo; los módulos sin construir aparecen como «pronto», sin enlace. Gastos y Salud no se muestran.
 - Barra inferior en móvil con «Más»; barra lateral desde 1024 px.
 - Iconos de línea propios en `src/app/navigation.ts`, sin dependencia de Lucide por ahora.
+
+## Fase 4: compra (2026-12-06)
+
+- Inicio y «Compra» muestran la lista del espacio activo en fichas; una lista por espacio, creada por la base de datos.
+- Un producto aparece una sola vez por lista; al volver a añadirlo regresa a pendiente.
+- Marcar como comprado no toca la despensa.
+- Iconos de categoría con emoji genéricos.
+- Aplazado: cantidades y unidades, productos propios del hogar, asignación, historial y duplicado de listas, tiempo real.

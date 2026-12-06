@@ -43,6 +43,7 @@ export const routes: RouteRecordRaw[] = [
     meta: shell,
     component: () => import('@/core/profile/views/ProfileView.vue'),
   },
+  { path: '/compra', name: 'shopping', meta: shell, component: () => import('@/app/HomeView.vue') },
   { path: '/mas', name: 'more', meta: shell, component: () => import('@/app/MoreView.vue') },
   {
     path: '/salir',

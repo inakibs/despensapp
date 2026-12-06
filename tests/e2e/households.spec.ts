@@ -22,7 +22,12 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await page.getByRole('button', { name: 'Crear hogar' }).click()
   await expect(page.getByRole('heading', { name: 'Casa Prueba' })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Miembros' }).click()
+  // La compra del hogar: añadir en portada.
+  await page.getByLabel('Añadir producto').fill('leche')
+  await page.getByRole('button', { name: 'Añadir', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Marcar comprado: Leche' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Hogar', exact: true }).click()
   await page.getByRole('link', { name: 'Invitar a alguien' }).click()
   await page.getByLabel('Correo de la persona').fill(guest)
   await page.getByRole('button', { name: 'Crear enlace' }).click()
@@ -35,6 +40,8 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await other.getByRole('button', { name: 'Aceptar invitación' }).click()
   await expect(other.getByRole('heading', { name: 'Casa Prueba' })).toBeVisible()
   expect(other.url()).not.toContain('#')
+  await other.getByRole('button', { name: 'Marcar comprado: Leche' }).click()
+  await expect(other.getByRole('button', { name: 'Volver a añadir: Leche' })).toBeVisible()
 
   // Foto de perfil: se sube, se ve en Miembros y se puede quitar.
   await other.goto('/perfil')
@@ -62,6 +69,8 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
 
   await other.reload()
   await expect(other.getByText('Tienes acceso de solo lectura.')).toBeVisible()
+  await expect(other.getByLabel('Añadir producto')).toBeHidden()
+  await other.getByRole('link', { name: 'Más' }).click()
   await other.getByRole('link', { name: 'Ajustes del hogar' }).click()
   await other.getByRole('button', { name: 'Salir del hogar' }).click()
   await other.getByRole('button', { name: 'Salir del hogar' }).click()
