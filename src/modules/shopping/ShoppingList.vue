@@ -79,6 +79,7 @@ function createProduct(name: string, categoryId: string | null) {
         :categories="data.categories"
         :items="data.items"
         :disabled="disabled"
+        :error="error"
         @pick="(product) => attempt(() => pick(product))"
         @create="createProduct"
       />
