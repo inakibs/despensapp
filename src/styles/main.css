@@ -80,11 +80,21 @@
   .chip[aria-pressed='true'] {
     @apply border-accent bg-accent text-accent-contrast;
   }
-  .bar {
-    @apply sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-5 grid gap-2 border-t border-border bg-surface px-3 py-2 shadow-lg lg:bottom-0 lg:mx-0;
+  /* Cerrada: barra fija sobre la navegación. Abierta: bottom sheet en móvil, panel lateral en escritorio. */
+  .bar-closed {
+    @apply fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 border-t border-border bg-surface px-3 py-2 lg:bottom-0 lg:left-56;
+  }
+  .bar-open {
+    @apply fixed inset-x-0 bottom-0 z-40 mx-auto grid max-w-xl gap-3 rounded-t-2xl border border-border bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-lg lg:inset-y-0 lg:right-0 lg:left-auto lg:mx-0 lg:max-w-none lg:w-96 lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:rounded-none lg:border-y-0 lg:border-r-0;
+  }
+  .bar-backdrop {
+    @apply fixed inset-0 z-30 bg-black/40;
   }
   .bar-grid {
-    @apply h-[15.5rem] content-start overflow-y-auto;
+    @apply h-[15.5rem] content-start overflow-y-auto lg:h-auto;
+  }
+  .space-card {
+    @apply flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-border px-4 py-3 text-left;
   }
   .link {
     @apply text-accent underline;

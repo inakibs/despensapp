@@ -57,9 +57,5 @@ export function useShopping(householdId: string) {
       await repository.setStatus(item.id, item.status === 'pending' ? 'purchased' : 'pending')
       await refresh()
     },
-    async remove(item: Item) {
-      await repository.remove(item.id)
-      await refresh()
-    },
   }
 }
