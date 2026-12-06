@@ -11,6 +11,11 @@ describe('navegación', () => {
     for (const label of ['Hogar', 'Miembros', 'Tareas']) expect(labels(false)).not.toContain(label)
   })
 
+  it('en personal no hay compra ni organización', () => {
+    for (const label of ['Compra', 'Compras', 'Despensa'])
+      expect(labels(false)).not.toContain(label)
+  })
+
   it('nunca muestra los módulos sin aprobar', () => {
     expect(labels(true).join()).not.toMatch(/Gastos|Salud/)
   })

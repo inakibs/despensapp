@@ -1,6 +1,6 @@
 import { useLoad } from '@/shared/composables/useLoad'
 import { sessionUserId } from '@/core/auth/session'
-import { readContext, saveContext } from './activeContext'
+import { clearContext, PERSONAL, readContext, saveContext } from './activeContext'
 import { forgetToken, pendingToken } from './pendingInvitation'
 import { avatarRepository } from '@/core/profile/avatarRepository'
 import { householdRepository as repository } from './householdRepository'
@@ -18,7 +18,12 @@ export function useSpaces() {
   return useLoad(async () => {
     const households = await repository.listMine(userId())
     const stored = readContext(userId())
-    return { households, active: households.find((h) => h.id === stored) ?? null }
+    // Sin elección previa se abre el primer hogar; el espacio personal solo si se elige.
+    const active =
+      stored === PERSONAL
+        ? null
+        : (households.find((h) => h.id === stored) ?? households[0] ?? null)
+    return { households, active }
   })
 }
 
@@ -53,7 +58,7 @@ export function useHousehold(householdId: string) {
     revoke: (invitationId: string) => repository.revoke(invitationId),
     async leave() {
       await repository.leave(householdId)
-      selectContext(null)
+      clearContext(userId())
     },
   }
 }
