@@ -71,3 +71,9 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Marcar como comprado no toca la despensa.
 - Iconos de categoría con emoji genéricos.
 - Aplazado: cantidades y unidades, productos propios del hogar, asignación, historial y duplicado de listas, tiempo real.
+
+## Despliegue de migraciones (2026-12-06)
+
+- `db-deploy.yml` aplica las migraciones al fusionar en `main`, previa simulación.
+- Usa el environment `supabase-dev` con los secretos `SUPABASE_ACCESS_TOKEN` y `SUPABASE_DB_PASSWORD`; nunca en el código ni en el chat.
+- Producción real tendrá su propio environment con revisores obligatorios.

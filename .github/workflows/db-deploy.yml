@@ -1,0 +1,45 @@
+name: db-deploy
+# Aplica las migraciones al proyecto Supabase al fusionar en main.
+# El job usa el environment "supabase-dev": en GitHub se le pueden exigir revisores
+# (Settings > Environments) para que cada despliegue pida aprobación manual.
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/migrations/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: db-deploy
+  cancel-in-progress: false
+env:
+  SUPABASE_TELEMETRY_DISABLED: '1'
+  SUPABASE_PROJECT_REF: cuetnbkuuiivwyvxglye
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: supabase-dev
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Vincular proyecto
+        run: npx supabase link --project-ref "$SUPABASE_PROJECT_REF"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      - name: Simulación
+        run: npx supabase db push --linked --dry-run
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      - name: Aplicar
+        run: npx supabase db push --linked
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
