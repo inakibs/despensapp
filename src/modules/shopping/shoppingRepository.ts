@@ -71,14 +71,18 @@ export const shoppingRepository = {
     return z.object({ id: z.string() }).parse(data).id
   },
   async add(listId: string, entry: NewEntry) {
-    const { error } = await items().insert({
-      list_id: listId,
-      name_snapshot: entry.name,
-      category_id: entry.categoryId,
-      catalog_product_id: entry.catalogId ?? null,
-      household_product_id: entry.householdProductId ?? null,
-    })
+    const { data, error } = await items()
+      .insert({
+        list_id: listId,
+        name_snapshot: entry.name,
+        category_id: entry.categoryId,
+        catalog_product_id: entry.catalogId ?? null,
+        household_product_id: entry.householdProductId ?? null,
+      })
+      .select('id')
+      .single()
     if (error) throw error
+    return z.object({ id: z.string() }).parse(data).id
   },
   async setStatus(id: string, status: Item['status']) {
     // .single() convierte en error un cambio que la RLS haya filtrado.

@@ -108,3 +108,5 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Secret `CLOUDFLARE_API_TOKEN` (plantilla «Edit Cloudflare Workers»); variables públicas `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`. Nunca la clave secret/service_role.
 - Tras el primer despliegue hay que añadir la URL `https://despensapp.bujan.dev` (dominio propio en `wrangler.jsonc`; `workers.dev` desactivado) a Site URL y Redirect URLs en Supabase Auth, o el login y las invitaciones apuntarán a localhost.
 - La CSP de `public/_headers` ya permite el proyecto Supabase actual.
+
+- La lista de compra es optimista: el cambio se ve al instante y el guardado va por detrás, en orden. Si falla, se relee la lista del servidor y se avisa. Crear un producto nuevo del hogar sí espera a Supabase (necesita su id).
