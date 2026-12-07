@@ -101,3 +101,10 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 
 - Catálogo abierto: la ✕ de cerrar va en la cabecera (junto a las categorías) en móvil y escritorio; el campo y «Añadir» ocupan la fila inferior. Los botones `.btn` son de ancho completo por defecto: dentro de una fila con campo llevan `w-auto shrink-0`.
 - En móvil el bottom sheet se apoya sobre la barra de navegación (que sigue visible y sin atenuar), igual que la barra cerrada.
+
+## Despliegue web (2026-12-07)
+
+- Workers Static Assets (`wrangler.jsonc`), desplegado por GitHub Actions (`web-deploy`) al fusionar en main; environment `cloudflare-dev`.
+- Secret `CLOUDFLARE_API_TOKEN` (plantilla «Edit Cloudflare Workers»); variables públicas `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`. Nunca la clave secret/service_role.
+- Tras el primer despliegue hay que añadir la URL `https://despensapp.<subdominio>.workers.dev` a Site URL y Redirect URLs en Supabase Auth, o el login y las invitaciones apuntarán a localhost.
+- La CSP de `public/_headers` ya permite el proyecto Supabase actual.
