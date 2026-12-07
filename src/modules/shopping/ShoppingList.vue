@@ -2,29 +2,21 @@
 import { computed } from 'vue'
 import AppNotice from '@/shared/components/AppNotice.vue'
 import LoadState from '@/shared/components/LoadState.vue'
-import { useAction } from '@/shared/composables/useAction'
 import { useOnline } from '@/shared/composables/useOnline'
 import ShoppingBar from './ShoppingBar.vue'
 import { splitItems } from './shopping'
 import { useShopping } from './useShopping'
 
 const props = defineProps<{ householdId: string; readonly: boolean }>()
-const { data, loading, failed, load, pick, create, toggle } = useShopping(props.householdId)
-const { busy, error, run } = useAction()
+const { data, loading, failed, error, load, pick, create, toggle } = useShopping(props.householdId)
 const online = useOnline()
 const lists = computed(() => splitItems(data.value?.items ?? []))
-const disabled = computed(() => props.readonly || busy.value || !online.value)
-
-const attempt = (action: () => Promise<void>) =>
-  run(action, 'No se pudo guardar el cambio. Actualiza e inténtalo de nuevo.')
+const disabled = computed(() => props.readonly || !online.value)
 
 function createProduct(name: string, categoryId: string | null) {
   const fallback = data.value?.categories.find((category) => category.slug === 'otros')?.id
   const target = categoryId ?? fallback
-  return attempt(async () => {
-    if (!target) throw new Error('Sin categoría')
-    await create(name, target)
-  })
+  if (target) void create(name, target)
 }
 </script>
 
@@ -43,7 +35,7 @@ function createProduct(name: string, categoryId: string | null) {
             type="button"
             :disabled="disabled"
             :aria-label="`Marcar comprado: ${item.name_snapshot}`"
-            @click="attempt(() => toggle(item))"
+            @click="toggle(item)"
           >
             <span class="text-3xl" aria-hidden="true">
               {{ item.product_categories?.icon ?? '🛒' }}
@@ -62,7 +54,7 @@ function createProduct(name: string, categoryId: string | null) {
             type="button"
             :disabled="disabled"
             :aria-label="`Volver a añadir: ${item.name_snapshot}`"
-            @click="attempt(() => toggle(item))"
+            @click="toggle(item)"
           >
             <span class="text-3xl" aria-hidden="true">
               {{ item.product_categories?.icon ?? '🛒' }}
@@ -80,7 +72,7 @@ function createProduct(name: string, categoryId: string | null) {
         :items="data.items"
         :disabled="disabled"
         :error="error"
-        @pick="(product) => attempt(() => pick(product))"
+        @pick="pick"
         @create="createProduct"
       />
     </LoadState>
