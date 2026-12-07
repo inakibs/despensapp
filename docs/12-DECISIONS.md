@@ -100,3 +100,4 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - En «¿Dónde quieres estar?» cada espacio es una tarjeta entera clicable con un chevron, sin botón «Abrir».
 
 - Catálogo abierto: la ✕ de cerrar va en la cabecera (junto a las categorías) en móvil y escritorio; el campo y «Añadir» ocupan la fila inferior. Los botones `.btn` son de ancho completo por defecto: dentro de una fila con campo llevan `w-auto shrink-0`.
+- En móvil el bottom sheet se apoya sobre la barra de navegación (que sigue visible y sin atenuar), igual que la barra cerrada.
