@@ -98,3 +98,5 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - El catálogo abierto es un bottom sheet en móvil (con fondo atenuado) y un panel lateral derecho en escritorio; cerrado, la barra queda fija sobre la navegación.
 - «Añadidos recientemente» sin etiquetas ni botón de borrar; tocar una tarjeta la devuelve a la lista.
 - En «¿Dónde quieres estar?» cada espacio es una tarjeta entera clicable con un chevron, sin botón «Abrir».
+
+- Catálogo abierto: la ✕ de cerrar va en la cabecera (junto a las categorías) en móvil y escritorio; el campo y «Añadir» ocupan la fila inferior. Los botones `.btn` son de ancho completo por defecto: dentro de una fila con campo llevan `w-auto shrink-0`.
