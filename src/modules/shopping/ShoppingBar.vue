@@ -74,7 +74,7 @@ function close() {
     @keydown.esc="close"
   >
     <template v-if="open">
-      <div class="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Categorías">
+      <div class="flex gap-2 overflow-x-auto pb-1 lg:pr-12" role="group" aria-label="Categorías">
         <button
           class="chip"
           type="button"
@@ -142,7 +142,7 @@ function close() {
       <button class="btn min-h-12" type="submit" :disabled="disabled">Añadir</button>
       <button
         v-if="open"
-        class="btn-ghost min-h-12 min-w-12 px-0"
+        class="btn-ghost min-h-12 min-w-12 px-0 lg:absolute lg:top-3 lg:right-3 lg:min-h-10 lg:min-w-10"
         type="button"
         aria-label="Cerrar catálogo"
         @click="close"
