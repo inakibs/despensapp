@@ -2,6 +2,9 @@
   // Workers Static Assets, sin código de servidor. El proyecto en Cloudflare aún no existe.
   "name": "despensapp",
   "compatibility_date": "2026-12-01",
+  // Dominio propio en la zona bujan.dev de esta cuenta; Cloudflare crea el DNS y el certificado.
+  "workers_dev": false,
+  "routes": [{ "pattern": "despensapp.bujan.dev", "custom_domain": true }],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application",
