@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { findByName, type Product } from '@/shared/catalog'
 import AppNotice from '@/shared/components/AppNotice.vue'
 import LoadState from '@/shared/components/LoadState.vue'
 import { useOnline } from '@/shared/composables/useOnline'
@@ -15,11 +17,30 @@ const { data, loading, failed, error, busy, load, add, use, setFrozen, move, his
 )
 const online = useOnline()
 const today = new Date()
+const route = useRoute()
+const router = useRouter()
+
+// Llegada desde la compra: abre el formulario con el producto elegido.
+const offered = typeof route.query.guardar === 'string' ? route.query.guardar.slice(0, 80) : ''
+let handled = false
+watch(
+  data,
+  (loaded) => {
+    if (handled || !loaded) return
+    handled = true
+    if (!offered) return
+    if (!props.readonly) adding.value = { query: '', product: entryFor(offered) }
+    void router.replace({ name: 'pantry' })
+  },
+  { immediate: true },
+)
 
 const locationId = ref<string | null>(null)
 const onlyReview = ref(false)
 const openKey = ref<string | null>(null)
-const adding = ref<{ query: string; name: string | null } | null>(null)
+const adding = ref<{ query: string; product: { name: string; product?: Product } | null } | null>(
+  null,
+)
 const draft = ref('')
 
 const groups = computed(() =>
@@ -50,13 +71,18 @@ function use1(lot: Lot, quantity: number, kind: 'consume' | 'waste') {
     if (!all.value.some((g) => g.key === openKey.value)) openKey.value = null
   })
 }
+/** Producto del catálogo con ese nombre, si existe; si no, solo el nombre. */
+function entryFor(name: string) {
+  const product = findByName(data.value?.products ?? [], name, (p) => p.name)
+  return product ? { name: product.name, product } : { name }
+}
 function restock() {
   if (!open.value) return
-  adding.value = { query: open.value.name, name: open.value.name }
+  adding.value = { query: open.value.name, product: entryFor(open.value.name) }
   openKey.value = null
 }
 function startAdding() {
-  adding.value = { query: draft.value, name: null }
+  adding.value = { query: draft.value, product: null }
   draft.value = ''
 }
 </script>
@@ -174,7 +200,7 @@ function startAdding() {
         :categories="data.categories"
         :locations="data.locations"
         :query="adding.query"
-        :product="adding.name ? { name: adding.name } : null"
+        :product="adding.product"
         :busy="busy"
         @save="save"
         @close="adding = null"
