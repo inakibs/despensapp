@@ -43,6 +43,7 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await page.goto('/despensa')
   await page.getByLabel('Guardar producto', { exact: true }).click()
   const add = page.getByRole('dialog', { name: 'Añadir a la despensa' })
+  await add.getByLabel('Buscar producto').fill('Leche')
   await add.getByRole('button', { name: 'Leche', exact: true }).click()
   await add.getByLabel('Cantidad', { exact: true }).fill('2')
   await add.getByLabel('Unidad').selectOption('L')

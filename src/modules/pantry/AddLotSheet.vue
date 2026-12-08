@@ -25,6 +25,7 @@ const emit = defineEmits<{
 }>()
 
 const search = ref(props.query)
+const categoryId = ref<string | null>(null)
 const picked = ref(props.product)
 const quantity = ref(1)
 const unit = ref<Unit>('ud')
@@ -33,7 +34,7 @@ const dateType = ref<DateType>('expiry')
 const date = ref('')
 const problem = ref('')
 
-const shown = computed(() => filterProducts(props.products, null, search.value).slice(0, 12))
+const shown = computed(() => filterProducts(props.products, categoryId.value, search.value))
 const custom = computed(() => {
   const name = tidy(search.value)
   return name && !findByName(props.products, name, (p) => p.name) ? name : ''
@@ -106,7 +107,27 @@ function submit() {
           autofocus
         />
       </label>
-      <ul class="tiles">
+      <div class="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Categorías">
+        <button
+          class="chip"
+          type="button"
+          :aria-pressed="categoryId === null"
+          @click="categoryId = null"
+        >
+          Todo
+        </button>
+        <button
+          v-for="category in categories"
+          :key="category.id"
+          class="chip"
+          type="button"
+          :aria-pressed="categoryId === category.id"
+          @click="categoryId = category.id"
+        >
+          {{ category.icon }} {{ category.name }}
+        </button>
+      </div>
+      <ul class="tiles bar-grid">
         <li v-if="custom">
           <button class="tile border-dashed" type="button" @click="choose(custom)">
             <span class="text-3xl" aria-hidden="true">＋</span>
