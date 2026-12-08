@@ -44,6 +44,12 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/core/profile/views/ProfileView.vue'),
   },
   { path: '/compra', name: 'shopping', meta: shell, component: () => import('@/app/HomeView.vue') },
+  {
+    path: '/despensa',
+    name: 'pantry',
+    meta: shell,
+    component: () => import('@/modules/pantry/PantryView.vue'),
+  },
   { path: '/mas', name: 'more', meta: shell, component: () => import('@/app/MoreView.vue') },
   {
     path: '/salir',

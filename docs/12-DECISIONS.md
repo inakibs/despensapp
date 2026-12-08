@@ -110,3 +110,13 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - La CSP de `public/_headers` ya permite el proyecto Supabase actual.
 
 - La lista de compra es optimista: el cambio se ve al instante y el guardado va por detrás, en orden. Si falla, se relee la lista del servidor y se avisa. Crear un producto nuevo del hogar sí espera a Supabase (necesita su id).
+
+## Despensa (fase 5, 2026-12-08)
+
+- Solo del hogar (como la compra); el espacio personal queda para salud. Los docs mencionaban despensa personal: no se implementa.
+- Tablas `pantry_locations`, `pantry_items` (un lote por fila) y `pantry_movements`. Ubicaciones iniciales Nevera, Congelador y Despensa, creadas por trigger al crear el hogar.
+- Unidades: lista corta fija en un `check` (ud, g, kg, ml, L, pack), en lugar de la tabla `product_units` de los docs.
+- Los clientes solo leen. Todo cambio de stock pasa por RPC `pantry_add`, `pantry_use`, `pantry_set_frozen` y `pantry_move`, que bloquean el lote y registran el movimiento con autor; la suma de movimientos cuadra siempre con la cantidad.
+- Congelar o descongelar no recalcula ninguna fecha. Un lote consumido o desperdiciado deja la lista y queda en el historial.
+- El catálogo (productos y categorías) pasa a `src/shared/catalog.ts` y `catalogRepository.ts`, compartido por compra y despensa.
+- Pendiente: avisos de caducidad configurables (3 días fijos por ahora), gestión de ubicaciones, guardar desde la compra, ajustes de cantidad, recetas y menú.

@@ -3,7 +3,14 @@ export interface NavItem {
   label: string
   icon: string
   route?:
-    'home' | 'shopping' | 'more' | 'profile' | 'spaces' | 'household-members' | 'household-settings'
+    | 'home'
+    | 'shopping'
+    | 'pantry'
+    | 'more'
+    | 'profile'
+    | 'spaces'
+    | 'household-members'
+    | 'household-settings'
 }
 
 const icons = {
@@ -47,7 +54,7 @@ export function sideGroups(inHousehold: boolean): { title?: string; items: NavIt
             title: 'Organización',
             items: [
               { label: 'Compras', icon: icons.cart, route: 'shopping' as const },
-              { label: 'Despensa', icon: icons.box },
+              { label: 'Despensa', icon: icons.box, route: 'pantry' as const },
               { label: 'Recetas', icon: icons.book },
               { label: 'Planificación', icon: icons.calendar },
             ],
