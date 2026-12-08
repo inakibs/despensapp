@@ -120,3 +120,5 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Congelar o descongelar no recalcula ninguna fecha. Un lote consumido o desperdiciado deja la lista y queda en el historial.
 - El catálogo (productos y categorías) pasa a `src/shared/catalog.ts` y `catalogRepository.ts`, compartido por compra y despensa.
 - Pendiente: avisos de caducidad configurables (3 días fijos por ahora), gestión de ubicaciones, guardar desde la compra, ajustes de cantidad, recetas y menú.
+
+- Al marcar algo como comprado, la compra ofrece «Guardar en la despensa»: abre `/despensa?guardar=<nombre>` con el formulario del lote ya con ese producto. Nunca crea stock por sí sola.

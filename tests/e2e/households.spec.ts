@@ -72,6 +72,9 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   expect(other.url()).not.toContain('#')
   await other.getByRole('button', { name: 'Marcar comprado: Leche' }).click()
   await expect(other.getByRole('button', { name: 'Volver a añadir: Leche' })).toBeVisible()
+  // Tras comprar se ofrece guardar en la despensa, con el producto ya elegido.
+  await other.getByRole('link', { name: 'Guardar en la despensa' }).click()
+  await expect(other.getByRole('heading', { name: 'Nuevo lote de Leche' })).toBeVisible()
 
   // Foto de perfil: se sube, se ve en Miembros y se puede quitar.
   await other.goto('/perfil')
