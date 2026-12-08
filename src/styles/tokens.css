@@ -14,6 +14,9 @@
   --danger: light-dark(#9b2c2c, #f0a8a2);
   --danger-surface: light-dark(#fbefee, #34201f);
   --notice-surface: light-dark(#f8f1dc, #312a17);
+  --warn: light-dark(#7a5a00, #e6c36a);
+  --cold: light-dark(#1f5f8b, #8fc3e6);
+  --cold-surface: light-dark(#e6f0f7, #1b2b36);
 }
 
 @theme inline {
@@ -27,6 +30,9 @@
   --color-danger: var(--danger);
   --color-danger-surface: var(--danger-surface);
   --color-notice-surface: var(--notice-surface);
+  --color-warn: var(--warn);
+  --color-cold: var(--cold);
+  --color-cold-surface: var(--cold-surface);
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
   --radius-control: 0.5rem;
   --z-index-navigation: 20;

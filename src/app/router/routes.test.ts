@@ -18,6 +18,7 @@ describe('rutas', () => {
     '/espacios',
     '/mas',
     '/compra',
+    '/despensa',
     '/empezar',
     '/hogares/x/miembros',
   ])('%s exige sesión', async (path) => {
