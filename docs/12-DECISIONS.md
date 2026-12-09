@@ -122,3 +122,5 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Pendiente: avisos de caducidad configurables (3 días fijos por ahora), gestión de ubicaciones, guardar desde la compra, ajustes de cantidad, recetas y menú.
 
 - Al marcar algo como comprado, la compra ofrece «Guardar en la despensa»: abre `/despensa?guardar=<nombre>` con el formulario del lote ya con ese producto. Nunca crea stock por sí sola.
+
+- La barra inferior móvil pasa a Inicio, Compra, Despensa, Hogar y Más; «Calendario» (sin módulo todavía) sale de ella.

@@ -35,11 +35,15 @@ const home: NavItem = { label: 'Inicio', icon: icons.home, route: 'home' }
 export function tabItems(inHousehold: boolean): NavItem[] {
   return [
     home,
-    ...(inHousehold ? [{ label: 'Compra', icon: icons.cart, route: 'shopping' } as const] : []),
+    ...(inHousehold
+      ? [
+          { label: 'Compra', icon: icons.cart, route: 'shopping' } as const,
+          { label: 'Despensa', icon: icons.box, route: 'pantry' } as const,
+        ]
+      : []),
     ...(inHousehold
       ? [{ label: 'Hogar', icon: icons.people, route: 'household-members' } as const]
       : []),
-    { label: 'Calendario', icon: icons.calendar },
     { label: 'Más', icon: icons.more, route: 'more' },
   ]
 }
