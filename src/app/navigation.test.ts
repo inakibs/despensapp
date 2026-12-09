@@ -21,6 +21,8 @@ describe('navegación', () => {
   })
 
   it('deja sin enlace lo que aún no existe', () => {
-    expect(tabItems(true).find((item) => item.label === 'Calendario')?.route).toBeUndefined()
+    const side = sideGroups(true).flatMap((group) => group.items)
+    expect(side.find((item) => item.label === 'Recetas')?.route).toBeUndefined()
+    expect(tabItems(true).find((item) => item.label === 'Despensa')?.route).toBe('pantry')
   })
 })
