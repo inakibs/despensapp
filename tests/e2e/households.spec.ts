@@ -55,6 +55,25 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await lot.getByRole('button', { name: 'Consumir' }).click()
   await expect(lot.getByText('1 lote · 1 L')).toBeVisible()
   await lot.getByRole('button', { name: 'Cerrar' }).click()
+
+  // Recetas y menú: crear receta, planificarla y generar la lista sin tocar la despensa.
+  await page.goto('/recetas/nueva')
+  await page.getByLabel('Nombre', { exact: true }).fill('Arroz con leche')
+  await page.getByLabel('Ingrediente', { exact: true }).fill('Leche')
+  await page.getByLabel('Cantidad', { exact: true }).fill('500')
+  await page.getByLabel('Unidad', { exact: true }).selectOption('ml')
+  await page.getByRole('button', { name: 'Guardar receta' }).click()
+  await expect(page.getByRole('heading', { name: 'Arroz con leche' })).toBeVisible()
+  await page.getByRole('link', { name: 'Añadir al menú' }).click()
+  await page
+    .getByRole('dialog', { name: 'Añadir al menú' })
+    .getByRole('button', { name: /Arroz con leche/ })
+    .click()
+  await page.getByRole('button', { name: 'Generar lista de la compra' }).click()
+  const menu = page.getByRole('dialog', { name: 'Lista de la compra' })
+  await expect(menu.getByText('Leche', { exact: true })).toBeVisible()
+  await expect(menu.getByText('Puede que ya tengas')).toBeVisible()
+  await menu.getByRole('button', { name: 'Cerrar' }).click()
   await page.goto('/')
 
   await page.getByRole('link', { name: 'Hogar', exact: true }).click()

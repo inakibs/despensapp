@@ -50,6 +50,36 @@ export const routes: RouteRecordRaw[] = [
     meta: shell,
     component: () => import('@/modules/pantry/PantryView.vue'),
   },
+  {
+    path: '/recetas',
+    name: 'recipes',
+    meta: shell,
+    component: () => import('@/modules/recipes/RecipeRoute.vue'),
+  },
+  {
+    path: '/recetas/nueva',
+    name: 'recipe-new',
+    meta: shell,
+    component: () => import('@/modules/recipes/RecipeRoute.vue'),
+  },
+  {
+    path: '/recetas/:id',
+    name: 'recipe',
+    meta: shell,
+    component: () => import('@/modules/recipes/RecipeRoute.vue'),
+  },
+  {
+    path: '/recetas/:id/editar',
+    name: 'recipe-edit',
+    meta: shell,
+    component: () => import('@/modules/recipes/RecipeRoute.vue'),
+  },
+  {
+    path: '/menu',
+    name: 'planning',
+    meta: shell,
+    component: () => import('@/modules/planning/PlanningRoute.vue'),
+  },
   { path: '/mas', name: 'more', meta: shell, component: () => import('@/app/MoreView.vue') },
   {
     path: '/salir',

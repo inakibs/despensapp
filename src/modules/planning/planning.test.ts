@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest'
+import {
+  addDays,
+  defaultSelection,
+  isoDate,
+  mayHaveEnough,
+  parseIso,
+  weekDays,
+  weekLabel,
+  weekStart,
+  type ShoppingLine,
+} from './planning'
+
+const line = (over: Partial<ShoppingLine>): ShoppingLine => ({
+  name: 'Arroz',
+  unit: 'g',
+  quantity: 500,
+  catalog_product_id: null,
+  household_product_id: null,
+  sources: [],
+  pantry_quantity: null,
+  ...over,
+})
+
+describe('semanas', () => {
+  it('empieza en lunes', () => {
+    expect(isoDate(weekStart(new Date(2026, 11, 9)))).toBe('2026-12-07')
+    expect(isoDate(weekStart(new Date(2026, 11, 13)))).toBe('2026-12-07')
+    expect(isoDate(weekStart(new Date(2026, 11, 14)))).toBe('2026-12-14')
+  })
+  it('lista siete días y cruza meses', () => {
+    const days = weekDays(new Date(2026, 11, 28)).map(isoDate)
+    expect(days[0]).toBe('2026-12-28')
+    expect(days[6]).toBe('2027-01-03')
+    expect(isoDate(addDays(parseIso('2026-12-31'), 1))).toBe('2027-01-01')
+  })
+  it('etiqueta la semana', () => {
+    expect(weekLabel(new Date(2026, 11, 7))).toMatch(/^7–13 dic/)
+  })
+})
+
+describe('lista desde el menú', () => {
+  it('no asume que la despensa esté completa', () => {
+    expect(mayHaveEnough(line({ pantry_quantity: null }))).toBe(false)
+    expect(mayHaveEnough(line({ pantry_quantity: 200 }))).toBe(false)
+    expect(mayHaveEnough(line({ pantry_quantity: 500 }))).toBe(true)
+  })
+  it('marca por defecto lo que falta', () => {
+    const sel = defaultSelection([
+      line({ pantry_quantity: 900 }),
+      line({ name: 'Sal' }),
+      line({ pantry_quantity: 10 }),
+    ])
+    expect([...sel]).toEqual([1, 2])
+  })
+})
