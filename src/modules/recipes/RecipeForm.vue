@@ -235,7 +235,7 @@ async function save() {
           /></label>
           <label class="grid gap-1 text-sm"
             >Unidad
-            <select v-model="i.unit" class="input">
+            <select v-model="i.unit" class="input" aria-label="Unidad">
               <option value="">—</option>
               <option v-for="u in UNITS" :key="u">{{ u }}</option>
             </select>
