@@ -1,5 +1,5 @@
 /** Unidades y conversiones comunes (recetas, planificación, despensa). */
-export const UNITS = ['ud', 'g', 'kg', 'ml', 'L', 'pack'] as const
+export const UNITS = ['ud', 'g', 'kg', 'ml', 'L', 'pack', 'cda', 'cdta'] as const
 export type Unit = (typeof UNITS)[number]
 
 const FAMILY: Record<Unit, { base: Unit; factor: number }> = {
@@ -9,6 +9,8 @@ const FAMILY: Record<Unit, { base: Unit; factor: number }> = {
   kg: { base: 'g', factor: 1000 },
   ml: { base: 'ml', factor: 1 },
   L: { base: 'ml', factor: 1000 },
+  cda: { base: 'ml', factor: 15 },
+  cdta: { base: 'ml', factor: 5 },
 }
 
 /** Pasa a la unidad base de su familia (kg→g, L→ml). */

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import HouseholdGate from '@/shared/components/HouseholdGate.vue'
 import RecipeDetail from './RecipeDetail.vue'
+import RecipeImport from './RecipeImport.vue'
 import RecipeForm from './RecipeForm.vue'
 import RecipesView from './RecipesView.vue'
 
@@ -25,6 +26,7 @@ const id = computed(() => String(route.params.id ?? ''))
       :household-id="householdId"
       :readonly="readonly"
     />
+    <RecipeImport v-else-if="route.name === 'recipe-import'" :readonly="readonly" />
     <RecipeForm
       v-else
       :id="route.name === 'recipe-edit' ? id : null"

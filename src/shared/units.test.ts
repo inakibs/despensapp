@@ -5,11 +5,13 @@ describe('unidades', () => {
   it('pasa a unidad base', () => {
     expect(toBase(2, 'kg')).toEqual({ quantity: 2000, unit: 'g' })
     expect(toBase(0.5, 'L')).toEqual({ quantity: 500, unit: 'ml' })
+    expect(toBase(2, 'cda')).toEqual({ quantity: 30, unit: 'ml' })
     expect(toBase(3, 'ud')).toEqual({ quantity: 3, unit: 'ud' })
   })
   it('convierte solo dentro de la misma familia', () => {
     expect(convert(1500, 'g', 'kg')).toBe(1.5)
     expect(convert(2, 'L', 'ml')).toBe(2000)
+    expect(convert(1, 'cda', 'cdta')).toBe(3)
     expect(convert(1, 'kg', 'L')).toBeNull()
     expect(compatible('g', 'kg')).toBe(true)
     expect(compatible('ud', 'g')).toBe(false)

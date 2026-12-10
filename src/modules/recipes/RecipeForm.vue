@@ -6,6 +6,7 @@ import AppNotice from '@/shared/components/AppNotice.vue'
 import LoadState from '@/shared/components/LoadState.vue'
 import { findByName, tidy } from '@/shared/catalog'
 import { UNITS } from '@/shared/units'
+import { takeDraft } from './recipeImport'
 import { useRecipes } from './useRecipes'
 import { DIFFICULTIES, parseTags, recipeProblem, type IngredientDraft } from './recipes'
 import type { RecipeInput } from './recipesRepository'
@@ -29,6 +30,23 @@ const form = reactive({
 })
 const ingredients = ref<IngredientDraft[]>([{ name: '', quantity: '', unit: '', note: '' }])
 const problem = ref('')
+const notices = ref<string[]>([])
+const draft = props.id ? null : takeDraft()
+if (draft) {
+  Object.assign(form, {
+    title: draft.title,
+    description: draft.description,
+    servings: draft.servings,
+    prep: draft.prep,
+    cook: draft.cook,
+    difficulty: draft.difficulty,
+    notes: draft.notes,
+    tags: draft.tags,
+    steps: draft.steps.length ? draft.steps : [''],
+  })
+  if (draft.ingredients.length) ingredients.value = draft.ingredients
+  notices.value = [...draft.corrections.map((c) => `Errata corregida: ${c}`), ...draft.warnings]
+}
 const loaded = ref(false)
 const original = computed(() => state.data.value?.recipes.find((r) => r.id === props.id))
 
@@ -300,6 +318,12 @@ async function save() {
         />
       </label>
 
+      <AppNotice v-if="notices.length" tone="info">
+        Borrador importado: revísalo antes de guardar.
+        <ul class="list-disc pl-5">
+          <li v-for="n in notices" :key="n">{{ n }}</li>
+        </ul>
+      </AppNotice>
       <AppNotice v-if="problem" tone="error">{{ problem }}</AppNotice>
       <AppNotice v-if="state.error.value" tone="error">{{ state.error.value }}</AppNotice>
       <button class="btn" type="submit" :disabled="state.busy.value">Guardar receta</button>

@@ -10,6 +10,10 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.ts', 'tests/integration/**/*.test.ts'],
+    include: [
+      'src/**/*.test.ts',
+      'supabase/functions/**/*.test.ts',
+      'tests/integration/**/*.test.ts',
+    ],
   },
 })
