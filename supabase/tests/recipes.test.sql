@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 grant execute on all functions in schema extensions to anon, authenticated;
 set search_path = public, extensions;
-select plan(21);
+select plan(22);
 
 -- a: dueña (escritora), b: miembro escritor, c: ajena, d: lector
 insert into auth.users (id, email)
@@ -59,6 +59,8 @@ select throws_ok($$ insert into recipes (visibility, household_id, title)
   '42501', null, 'no crea receta en un hogar ajeno');
 select throws_ok($$ update recipes set publication = 'approved' $$, '42501', null,
   'el cliente no aprueba publicaciones');
+select lives_ok($$ insert into recipes (title) values ('Nueva') returning id $$,
+  'la autora crea una receta y la lee en el mismo INSERT');
 select lives_ok($$ select recipe_set_publication('20000000-0000-0000-0000-000000000001', true) $$,
   'propone a la biblioteca pública');
 select is((select publication from recipes where id = '20000000-0000-0000-0000-000000000001'), 'pending',
