@@ -12,6 +12,9 @@ describe('docxXmlToText', () => {
       'Sal & pimienta\t½',
     )
   })
+  it('no deja etiquetas anidadas', () => {
+    expect(docxXmlToText('<w:p><w:t><<b>script>Hola</w:t></w:p>')).toBe('Hola')
+  })
   it('no deja etiquetas', () => {
     expect(docxXmlToText('<w:p><w:pPr><w:b/></w:pPr><w:t>Hola</w:t></w:p>')).toBe('Hola')
   })

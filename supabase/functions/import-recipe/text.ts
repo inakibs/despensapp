@@ -4,13 +4,24 @@ export const MAX_TEXT = 20_000
 
 const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
 
+/** Quita etiquetas hasta que no queda ninguna (evita que `<<b>script` reaparezca tras un paso). */
+function stripTags(input: string): string {
+  let text = input
+  let previous: string
+  do {
+    previous = text
+    text = text.replace(/<[^<>]*>/g, '')
+  } while (text !== previous)
+  return text
+}
+
 /** Texto plano de word/document.xml: un párrafo por línea. */
 export function docxXmlToText(xml: string): string {
-  return xml
+  const withBreaks = xml
     .replace(/<w:tab\b[^>]*\/>/g, '\t')
     .replace(/<w:br\b[^>]*\/>/g, '\n')
     .replace(/<\/w:p>/g, '\n')
-    .replace(/<[^>]+>/g, '')
+  return stripTags(withBreaks)
     .replace(/&(amp|lt|gt|quot|apos);/g, (_, name: string) => entities[name] ?? '')
     .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
     .replace(/[ \t]+\n/g, '\n')
