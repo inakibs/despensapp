@@ -124,3 +124,13 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Al marcar algo como comprado, la compra ofrece «Guardar en la despensa»: abre `/despensa?guardar=<nombre>` con el formulario del lote ya con ese producto. Nunca crea stock por sí sola.
 
 - La barra inferior móvil pasa a Inicio, Compra, Despensa, Hogar y Más; «Calendario» (sin módulo todavía) sale de ella.
+
+## Fase 6 — Recetas y menú semanal (2026-12-10)
+
+- Recetas **privadas** (solo su autor) o **del hogar** (miembros leen; solo el autor edita, archiva o propone publicar). Una receta privada no se puede planificar en el menú de otra persona.
+- **Pública**: el cliente solo puede dejar la receta en `publication = 'pending'` (RPC `recipe_set_publication`). No hay aprobación desde el cliente ni acceso de administrador oculto; la moderación y el catálogo multitenant quedan para una fase posterior, con denuncia y nombre público del autor.
+- El menú es **solo del hogar** (el espacio personal queda para salud). Un plan por semana (lunes–domingo); la quincena queda para una segunda iteración.
+- Un plan solo admite recetas del propio hogar o privadas de quien las añade (RLS `private.recipe_usable`).
+- **Lista desde el menú**: RPC `plan_shopping` agrupa por producto y unidad (kg→g, L→ml), escala por raciones y devuelve «posible stock» de la despensa. Nunca descuenta stock; la persona elige qué líneas añadir a la compra y marcar «comprado» sigue sin crear stock.
+- Conversiones de unidades en `src/shared/units.ts` (g↔kg, ml↔L, formato legible). ud↔g queda sin convertir hasta definir pesos medios por producto.
+- Pendientes: batch cooking, quincena, imagen de receta, aprobación y biblioteca pública.

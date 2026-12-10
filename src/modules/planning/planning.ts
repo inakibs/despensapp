@@ -1,0 +1,78 @@
+import { z } from 'zod'
+import { UNITS } from '@/shared/units'
+
+export const MEALS = [
+  { value: 'breakfast', label: 'Desayuno' },
+  { value: 'lunch', label: 'Comida' },
+  { value: 'snack', label: 'Merienda' },
+  { value: 'dinner', label: 'Cena' },
+] as const
+export type Meal = (typeof MEALS)[number]['value']
+
+export const entrySchema = z.object({
+  id: z.string(),
+  recipe_id: z.string().nullable(),
+  title_snapshot: z.string(),
+  scheduled_date: z.string(),
+  meal_type: z.enum(['breakfast', 'lunch', 'snack', 'dinner']),
+  servings: z.number(),
+  status: z.enum(['planned', 'done', 'skipped']),
+})
+export type Entry = z.infer<typeof entrySchema>
+
+export const planSchema = z.object({ id: z.string(), start_date: z.string(), end_date: z.string() })
+export type Plan = z.infer<typeof planSchema>
+
+export const shoppingLineSchema = z.object({
+  name: z.string(),
+  unit: z.enum(UNITS).nullable(),
+  quantity: z.number(),
+  catalog_product_id: z.string().nullable(),
+  household_product_id: z.string().nullable(),
+  sources: z.array(z.string()),
+  pantry_quantity: z.number().nullable(),
+})
+export type ShoppingLine = z.infer<typeof shoppingLineSchema>
+
+const pad = (n: number) => String(n).padStart(2, '0')
+export const isoDate = (d: Date) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+
+/** Lunes de la semana de `date`, en fecha local. */
+export function weekStart(date: Date) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+  return d
+}
+
+export function weekDays(start: Date) {
+  return Array.from(
+    { length: 7 },
+    (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i),
+  )
+}
+
+export const addDays = (date: Date, days: number) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
+
+export const parseIso = (iso: string) => {
+  const [y = 0, m = 1, d = 1] = iso.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+export const dayLabel = (d: Date) =>
+  d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+export const weekLabel = (start: Date) => {
+  const end = addDays(start, 6)
+  const f = (d: Date, month: boolean) =>
+    d.toLocaleDateString('es-ES', month ? { day: 'numeric', month: 'short' } : { day: 'numeric' })
+  return `${f(start, start.getMonth() !== end.getMonth())}–${f(end, true)}`
+}
+
+/** Una línea del menú es «posible stock» solo si hay cantidad conocida y suficiente. */
+export const mayHaveEnough = (line: ShoppingLine) =>
+  line.pantry_quantity !== null && line.pantry_quantity >= line.quantity
+
+/** Líneas marcadas por defecto: las que no parece que ya se tengan. */
+export const defaultSelection = (lines: ShoppingLine[]) =>
+  new Set(lines.flatMap((line, i) => (mayHaveEnough(line) ? [] : [i])))
