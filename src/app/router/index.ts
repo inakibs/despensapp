@@ -63,6 +63,12 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/modules/recipes/RecipeRoute.vue'),
   },
   {
+    path: '/recetas/importar',
+    name: 'recipe-import',
+    meta: shell,
+    component: () => import('@/modules/recipes/RecipeRoute.vue'),
+  },
+  {
     path: '/recetas/:id',
     name: 'recipe',
     meta: shell,

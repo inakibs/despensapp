@@ -27,6 +27,21 @@ export interface RecipeInput {
   tags: string[]
 }
 
+export class ImportError extends Error {
+  constructor(readonly code: string) {
+    super(code)
+  }
+}
+
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+
+function toBase64(bytes: Uint8Array) {
+  let bin = ''
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(bin)
+}
+
 const recipes = () => getSupabase().from('recipes')
 const fail = (error: unknown) => {
   if (error) throw error
@@ -87,6 +102,30 @@ const columns = (input: RecipeInput) => ({
 })
 
 export const recipesRepository = {
+  /** Envía un documento o texto a la función de servidor y devuelve el borrador sin validar. */
+  async importDocument(input: { text: string } | { file: File }) {
+    let body: Record<string, string>
+    if ('text' in input) body = { text: input.text }
+    else {
+      const name = input.file.name.toLowerCase()
+      const mime = name.endsWith('.docx')
+        ? DOCX
+        : name.endsWith('.pdf')
+          ? 'application/pdf'
+          : input.file.type
+      body = { mime, data: toBase64(new Uint8Array(await input.file.arrayBuffer())) }
+    }
+    const { data, error } = await getSupabase().functions.invoke('import-recipe', { body })
+    if (error) {
+      const response = (error as { context?: Response }).context
+      const code = await response?.json().then(
+        (j: { error?: string }) => j.error ?? 'provider',
+        () => 'provider',
+      )
+      throw new ImportError(code ?? 'provider')
+    }
+    return data as unknown
+  },
   async list() {
     const { data, error } = await recipes().select(SELECT).order('title')
     if (error) throw error

@@ -21,6 +21,7 @@ describe('rutas', () => {
     '/despensa',
     '/recetas',
     '/recetas/nueva',
+    '/recetas/importar',
     '/recetas/x',
     '/recetas/x/editar',
     '/menu',

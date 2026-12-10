@@ -134,3 +134,12 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - **Lista desde el menú**: RPC `plan_shopping` agrupa por producto y unidad (kg→g, L→ml), escala por raciones y devuelve «posible stock» de la despensa. Nunca descuenta stock; la persona elige qué líneas añadir a la compra y marcar «comprado» sigue sin crear stock.
 - Conversiones de unidades en `src/shared/units.ts` (g↔kg, ml↔L, formato legible). ud↔g queda sin convertir hasta definir pesos medios por producto.
 - Pendientes: batch cooking, quincena, imagen de receta, aprobación y biblioteca pública.
+
+## Importación de recetas desde documentos (2026-12-10)
+
+- «Importar receta» convierte un `.docx`, PDF o texto pegado en un **borrador** que se revisa en el formulario; nada se guarda sin que la persona lo confirme, la receta nace privada y el archivo no se almacena.
+- La lectura la hace la Edge Function `import-recipe` (verifica JWT; la clave del proveedor es el secreto `ANTHROPIC_API_KEY`, solo en el servidor). Salida estructurada con una herramienta, contenido del documento tratado como datos, límite de 4 MB / 20 000 caracteres y **20 importaciones por persona y día** (tabla `recipe_imports` con RLS). No se registra el contenido.
+- La app valida de nuevo la respuesta con zod y el formulario aplica las mismas reglas que una receta manual.
+- Nuevas unidades `cda` (15 ml) y `cdta` (5 ml); «puñado», «dientes» y similares van como nota del ingrediente. Erratas corregidas y dudas se muestran antes de guardar.
+- Para el propio uso de la persona con sus documentos; no se republica contenido externo. Fotos del documento y recetas en papel (OCR) quedan fuera.
+- Despliegue manual: `npx supabase secrets set ANTHROPIC_API_KEY=… --project-ref cuetnbkuuiivwyvxglye` y `npx supabase functions deploy import-recipe --project-ref cuetnbkuuiivwyvxglye`.
