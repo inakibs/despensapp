@@ -143,3 +143,9 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Para formatos distintos, la pantalla ofrece unas instrucciones para pasarlas a Claude y pegar el JSON resultante, que se valida con zod.
 - Unidades `cda` (15 ml) y `cdta` (5 ml); «dientes», «puñado»… van como nota del ingrediente; sin cantidad = «al gusto». El tiempo de COCCIÓN se propone como tiempo de cocción y se avisa para revisarlo.
 - No corrige erratas; las fotos del documento se ignoran. PDF y OCR quedan fuera.
+
+## Batch cooking básico (2026-12-14)
+
+- Una sesión de preparación por plan semanal (`batch_cooking_sessions`, única por plan) con checklist de tareas. Se crea por RPC `batch_cooking_create` (solo escritores): una tarea «Cocinar …» por receta distinta del menú y «Porcionar y congelar …» si la receta es apta. Es idempotente.
+- Las tareas se pueden marcar, añadir y quitar; los lectores solo ven. Nada de esto consume stock ni modifica el menú.
+- Pantalla `/menu/preparacion` (enlace «Preparación» en el menú). Queda fuera: varias sesiones por semana, fechas por tarea, tiempos y asignación a miembros.

@@ -1,6 +1,14 @@
 import { z } from 'zod'
 import { getSupabase } from '@/infrastructure/supabase/client'
-import { entrySchema, planSchema, shoppingLineSchema, isoDate, addDays } from './planning'
+import {
+  entrySchema,
+  planSchema,
+  sessionSchema,
+  shoppingLineSchema,
+  taskSchema,
+  isoDate,
+  addDays,
+} from './planning'
 
 const fail = (error: unknown) => {
   if (error) throw error
@@ -69,5 +77,53 @@ export const planningRepository = {
     const { data, error } = await getSupabase().rpc('plan_shopping', { p_plan: planId })
     if (error) throw error
     return z.array(shoppingLineSchema).parse(data)
+  },
+  async session(planId: string) {
+    const { data, error } = await getSupabase()
+      .from('batch_cooking_sessions')
+      .select('id, session_date')
+      .eq('meal_plan_id', planId)
+      .maybeSingle()
+    if (error) throw error
+    return data ? sessionSchema.parse(data) : null
+  },
+  async createSession(planId: string, date: string) {
+    const { data, error } = await getSupabase().rpc('batch_cooking_create', {
+      p_plan: planId,
+      p_date: date,
+    })
+    if (error) throw error
+    return z.string().parse(data)
+  },
+  async tasks(sessionId: string) {
+    const { data, error } = await getSupabase()
+      .from('batch_cooking_tasks')
+      .select('id, recipe_id, title, position, done')
+      .eq('session_id', sessionId)
+      .order('position')
+    if (error) throw error
+    return z.array(taskSchema).parse(data)
+  },
+  async setDone(id: string, done: boolean) {
+    fail(
+      (
+        await getSupabase()
+          .from('batch_cooking_tasks')
+          .update({ done, done_at: done ? new Date().toISOString() : null })
+          .eq('id', id)
+      ).error,
+    )
+  },
+  async addTask(sessionId: string, householdId: string, title: string, position: number) {
+    fail(
+      (
+        await getSupabase()
+          .from('batch_cooking_tasks')
+          .insert({ session_id: sessionId, household_id: householdId, title, position })
+      ).error,
+    )
+  },
+  async removeTask(id: string) {
+    fail((await getSupabase().from('batch_cooking_tasks').delete().eq('id', id)).error)
   },
 }

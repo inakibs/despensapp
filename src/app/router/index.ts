@@ -81,6 +81,12 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/modules/recipes/RecipeRoute.vue'),
   },
   {
+    path: '/menu/preparacion',
+    name: 'batch',
+    meta: shell,
+    component: () => import('@/modules/planning/PlanningRoute.vue'),
+  },
+  {
     path: '/menu',
     name: 'planning',
     meta: shell,

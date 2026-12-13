@@ -3,6 +3,7 @@ import {
   addDays,
   defaultSelection,
   isoDate,
+  progress,
   mayHaveEnough,
   parseIso,
   weekDays,
@@ -52,5 +53,19 @@ describe('lista desde el menú', () => {
       line({ pantry_quantity: 10 }),
     ])
     expect([...sel]).toEqual([1, 2])
+  })
+})
+
+describe('preparación', () => {
+  it('cuenta tareas hechas', () => {
+    const task = (done: boolean) => ({
+      id: String(done),
+      recipe_id: null,
+      title: 'x',
+      position: 0,
+      done,
+    })
+    expect(progress([task(true), task(false), task(true)])).toEqual({ done: 2, total: 3 })
+    expect(progress([])).toEqual({ done: 0, total: 0 })
   })
 })

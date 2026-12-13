@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import AppNotice from '@/shared/components/AppNotice.vue'
 import LoadState from '@/shared/components/LoadState.vue'
 import { formatQuantity } from '@/shared/units'
@@ -172,6 +172,12 @@ const quantityText = (l: ShoppingLine) =>
     >
       Generar lista de la compra
     </button>
+    <RouterLink
+      class="btn-ghost"
+      :to="{ name: 'batch', query: { semana: isoDate(s.start.value) } }"
+    >
+      Preparación (batch cooking)
+    </RouterLink>
     <p class="text-sm text-muted">Planificar no toca la despensa: no se descuenta nada.</p>
 
     <div v-if="adding || lines" class="bar-backdrop" @click="closeAll" />

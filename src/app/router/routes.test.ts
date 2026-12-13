@@ -25,6 +25,7 @@ describe('rutas', () => {
     '/recetas/x',
     '/recetas/x/editar',
     '/menu',
+    '/menu/preparacion',
     '/empezar',
     '/hogares/x/miembros',
   ])('%s exige sesión', async (path) => {
