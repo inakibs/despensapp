@@ -74,6 +74,17 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await expect(menu.getByText('Leche', { exact: true })).toBeVisible()
   await expect(menu.getByText('Puede que ya tengas')).toBeVisible()
   await menu.getByRole('button', { name: 'Cerrar' }).click()
+
+  // Importar desde texto: lector sin IA que precarga el formulario como borrador.
+  await page.goto('/recetas/importar')
+  await page
+    .getByLabel(/pega el texto/)
+    .fill(
+      'Tortilla de patata\nINGREDIENTES (2 personas)\n3 huevos\n200 g de patata\nPASOS\nFríe la patata.',
+    )
+  await page.getByRole('button', { name: 'Crear borrador' }).click()
+  await expect(page.getByLabel('Nombre', { exact: true })).toHaveValue('Tortilla de patata')
+  await expect(page.getByText('Borrador importado')).toBeVisible()
   await page.goto('/')
 
   await page.getByRole('link', { name: 'Hogar', exact: true }).click()

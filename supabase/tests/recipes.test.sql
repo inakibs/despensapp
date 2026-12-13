@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 grant execute on all functions in schema extensions to anon, authenticated;
 set search_path = public, extensions;
-select plan(24);
+select plan(23);
 
 -- a: dueña (escritora), b: miembro escritor, c: ajena, d: lector
 insert into auth.users (id, email)
@@ -84,8 +84,6 @@ insert into recipe_ingredients (recipe_id, ingredient_name, quantity, unit) valu
   ('20000000-0000-0000-0000-000000000002', 'Salsa', 2, 'cda');
 select is((select quantity from plan_shopping('30000000-0000-0000-0000-000000000001') where name = 'Salsa'),
   60::numeric, 'las cucharadas se agrupan en ml (2 cda x 15 ml x 2)');
-select lives_ok($$ insert into recipe_imports (user_id) values ('00000000-0000-0000-0000-00000000000a') $$,
-  'registra una importación propia');
 select is((select quantity from pantry_items limit 1), 1::numeric, 'planificar no consume stock');
 
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';

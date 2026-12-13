@@ -2,40 +2,52 @@
 import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import AppNotice from '@/shared/components/AppNotice.vue'
-import { useAction } from '@/shared/composables/useAction'
-import { IMPORT_ERRORS, keepDraft, toDraft } from './recipeImport'
-import { ImportError, recipesRepository } from './recipesRepository'
+import { readDocxText } from './docx'
+import { parseRecipeText } from './documentParser'
+import { keepDraft, toDraft } from './recipeImport'
 
 defineProps<{ readonly: boolean }>()
 const router = useRouter()
-const { busy, error, run } = useAction()
-const file = ref<File | null>(null)
 const text = ref('')
 const message = ref('')
+const busy = ref(false)
 
-function pick(event: Event) {
-  file.value = (event.target as HTMLInputElement).files?.[0] ?? null
+const CLAUDE_PROMPT = `Convierte la receta que te paso en JSON con esta forma exacta y responde solo con el JSON:
+{"recipe":{"title":"","servings":4,"prep_minutes":null,"cook_minutes":null,"difficulty":null,
+"ingredients":[{"name":"","quantity":null,"unit":null,"note":null}],"steps":[""],"tags":[],"notes":null,"corrections":[],"warnings":[]}}
+Unidades permitidas: ud, g, kg, ml, L, pack, cda, cdta. Sin cantidad: quantity y unit a null. No inventes datos; corrige erratas y anótalas en "corrections".`
+
+async function pick(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0]
+  if (!file) return
+  message.value = ''
+  try {
+    if (file.name.toLowerCase().endsWith('.docx')) text.value = await readDocxText(file)
+    else if (file.name.toLowerCase().endsWith('.txt')) text.value = await file.text()
+    else
+      message.value =
+        'Solo se leen documentos Word (.docx) o texto. Para un PDF, copia y pega el texto.'
+  } catch {
+    message.value = 'No se pudo leer el documento. Prueba a copiar y pegar el texto.'
+  }
 }
 
-async function read() {
+function read() {
   message.value = ''
-  const source = file.value ? { file: file.value } : { text: text.value }
-  if (!file.value && !text.value.trim()) {
+  const content = text.value.trim()
+  if (!content) {
     message.value = 'Elige un documento o pega el texto de la receta.'
     return
   }
-  let draft: ReturnType<typeof toDraft> | null = null
-  const ok = await run(async () => {
-    try {
-      draft = toDraft(await recipesRepository.importDocument(source))
-    } catch (cause) {
-      if (cause instanceof ImportError) message.value = IMPORT_ERRORS[cause.code] ?? ''
-      throw cause
-    }
-  }, 'No se pudo leer el documento. Inténtalo de nuevo.')
-  if (ok && draft) {
-    keepDraft(draft)
-    await router.push({ name: 'recipe-new' })
+  busy.value = true
+  try {
+    keepDraft(content.startsWith('{') ? toDraft(JSON.parse(content)) : parseRecipeText(content))
+    void router.push({ name: 'recipe-new' })
+  } catch {
+    message.value =
+      'No se pudo interpretar el texto. Revisa el formato (JSON de Claude o apartados INGREDIENTES / PASOS).'
+  } finally {
+    busy.value = false
   }
 }
 </script>
@@ -48,27 +60,31 @@ async function read() {
   <AppNotice v-if="readonly" tone="info">No puedes crear recetas.</AppNotice>
   <form v-else class="grid gap-4" @submit.prevent="read">
     <p class="text-muted">
-      Sube un documento tuyo y lo convertimos en un borrador. Lo revisas antes de guardar; la receta
-      será privada y el archivo no se guarda.
+      Se lee en tu navegador: el documento no sale de tu equipo ni se guarda. El resultado es un
+      borrador que revisas antes de guardar; la receta será privada.
     </p>
     <label class="grid gap-1 text-sm font-medium">
-      Documento (.docx, .pdf o .txt, máx. 4 MB)
-      <input class="input" type="file" accept=".docx,.pdf,.txt" @change="pick" />
+      Documento Word (.docx) o texto (.txt)
+      <input class="input" type="file" accept=".docx,.txt" @change="pick" />
       <span class="font-normal text-muted"
         >En Google Docs: Archivo › Descargar › Microsoft Word.</span
       >
     </label>
     <label class="grid gap-1 text-sm font-medium">
-      …o pega el texto
-      <textarea v-model="text" class="input" rows="6" maxlength="20000" />
+      …o pega el texto (con apartados INGREDIENTES y PASOS)
+      <textarea v-model="text" class="input" rows="8" maxlength="30000" />
     </label>
-    <p class="text-sm text-muted">
-      El contenido se envía a un servicio de IA para leerlo. No subas documentos que no quieras
-      compartir con él.
-    </p>
-    <AppNotice v-if="message || error" tone="error">{{ message || error }}</AppNotice>
-    <button class="btn" type="submit" :disabled="busy">
-      {{ busy ? 'Leyendo…' : 'Leer documento' }}
-    </button>
+    <details class="text-sm">
+      <summary class="cursor-pointer font-medium">¿Formato distinto? Usa Claude</summary>
+      <p class="mt-2 text-muted">
+        Pega en un chat de Claude el documento junto con estas instrucciones y pega aquí el JSON que
+        te devuelva.
+      </p>
+      <pre
+        class="mt-2 overflow-x-auto rounded-lg border border-border p-3 text-xs whitespace-pre-wrap"
+        >{{ CLAUDE_PROMPT }}</pre>
+    </details>
+    <AppNotice v-if="message" tone="error">{{ message }}</AppNotice>
+    <button class="btn" type="submit" :disabled="busy">Crear borrador</button>
   </form>
 </template>

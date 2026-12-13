@@ -81,10 +81,3 @@ export function takeDraft() {
   pending = null
   return draft
 }
-
-export const IMPORT_ERRORS: Record<string, string> = {
-  limit: 'Has llegado al límite diario de importaciones. Inténtalo mañana.',
-  too_large: 'El archivo es demasiado grande (máximo 4 MB).',
-  unsupported: 'Solo se admiten documentos Word (.docx), PDF o texto.',
-  unreadable: 'No se pudo leer el documento.',
-}
