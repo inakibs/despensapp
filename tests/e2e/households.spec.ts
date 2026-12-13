@@ -76,7 +76,8 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await menu.getByRole('button', { name: 'Cerrar' }).click()
 
   // Importar desde texto: lector sin IA que precarga el formulario como borrador.
-  await page.goto('/recetas/importar')
+  await page.goto('/recetas')
+  await page.getByRole('link', { name: 'Importar desde documento' }).click()
   await page
     .getByLabel(/pega el texto/)
     .fill(

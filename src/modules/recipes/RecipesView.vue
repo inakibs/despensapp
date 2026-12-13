@@ -68,8 +68,11 @@ const shown = computed(() =>
       <span class="text-muted">Prueba con otra búsqueda o crea una receta.</span>
     </div>
     <AppNotice v-if="state.error.value" tone="error">{{ state.error.value }}</AppNotice>
-    <RouterLink v-if="!readonly" class="btn" :to="{ name: 'recipe-new' }"
-      >＋ Nueva receta</RouterLink
-    >
+    <template v-if="!readonly">
+      <RouterLink class="btn" :to="{ name: 'recipe-new' }">＋ Nueva receta</RouterLink>
+      <RouterLink class="btn-ghost" :to="{ name: 'recipe-import' }"
+        >Importar desde documento</RouterLink
+      >
+    </template>
   </LoadState>
 </template>
