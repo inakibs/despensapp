@@ -135,11 +135,11 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Conversiones de unidades en `src/shared/units.ts` (g↔kg, ml↔L, formato legible). ud↔g queda sin convertir hasta definir pesos medios por producto.
 - Pendientes: batch cooking, quincena, imagen de receta, aprobación y biblioteca pública.
 
-## Importación de recetas desde documentos (2026-12-10)
+## Importación de recetas desde documentos (2026-12-13)
 
-- «Importar receta» convierte un `.docx`, PDF o texto pegado en un **borrador** que se revisa en el formulario; nada se guarda sin que la persona lo confirme, la receta nace privada y el archivo no se almacena.
-- La lectura la hace la Edge Function `import-recipe` (verifica JWT; la clave del proveedor es el secreto `ANTHROPIC_API_KEY`, solo en el servidor). Salida estructurada con una herramienta, contenido del documento tratado como datos, límite de 4 MB / 20 000 caracteres y **20 importaciones por persona y día** (tabla `recipe_imports` con RLS). No se registra el contenido.
-- La app valida de nuevo la respuesta con zod y el formulario aplica las mismas reglas que una receta manual.
-- Nuevas unidades `cda` (15 ml) y `cdta` (5 ml); «puñado», «dientes» y similares van como nota del ingrediente. Erratas corregidas y dudas se muestran antes de guardar.
-- Para el propio uso de la persona con sus documentos; no se republica contenido externo. Fotos del documento y recetas en papel (OCR) quedan fuera.
-- Despliegue manual: `npx supabase secrets set ANTHROPIC_API_KEY=… --project-ref cuetnbkuuiivwyvxglye` y `npx supabase functions deploy import-recipe --project-ref cuetnbkuuiivwyvxglye`.
+- «Importar receta» convierte un `.docx`, `.txt` o texto pegado en un **borrador** que se revisa en el formulario; la receta nace privada y nada se guarda sin confirmar.
+- **Sin IA ni servicios de pago**: la lectura es un analizador por reglas en el navegador (`documentParser.ts`) sobre documentos con apartados INGREDIENTES / PASOS / COCCIÓN / OTROS DATOS; el `.docx` se descomprime en el cliente (`docx.ts`) sin dependencias. El documento no sale del equipo.
+- Se descartó una Edge Function con la API de Anthropic por su coste por uso; se retiró antes de desplegarse (y la tabla `recipe_imports`).
+- Para formatos distintos, la pantalla ofrece unas instrucciones para pasarlas a Claude y pegar el JSON resultante, que se valida con zod.
+- Unidades `cda` (15 ml) y `cdta` (5 ml); «dientes», «puñado»… van como nota del ingrediente; sin cantidad = «al gusto». El tiempo de COCCIÓN se propone como tiempo de cocción y se avisa para revisarlo.
+- No corrige erratas; las fotos del documento se ignoran. PDF y OCR quedan fuera.

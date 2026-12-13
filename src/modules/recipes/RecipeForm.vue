@@ -31,8 +31,10 @@ const form = reactive({
 const ingredients = ref<IngredientDraft[]>([{ name: '', quantity: '', unit: '', note: '' }])
 const problem = ref('')
 const notices = ref<string[]>([])
+const imported = ref(false)
 const draft = props.id ? null : takeDraft()
 if (draft) {
+  imported.value = true
   Object.assign(form, {
     title: draft.title,
     description: draft.description,
@@ -318,9 +320,9 @@ async function save() {
         />
       </label>
 
-      <AppNotice v-if="notices.length" tone="info">
+      <AppNotice v-if="imported" tone="info">
         Borrador importado: revísalo antes de guardar.
-        <ul class="list-disc pl-5">
+        <ul v-if="notices.length" class="list-disc pl-5">
           <li v-for="n in notices" :key="n">{{ n }}</li>
         </ul>
       </AppNotice>
