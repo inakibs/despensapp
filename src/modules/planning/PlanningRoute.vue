@@ -15,6 +15,11 @@ const route = useRoute()
       :household-id="householdId"
       :readonly="readonly"
     />
-    <PlanningView v-else :key="householdId" :household-id="householdId" :readonly="readonly" />
+    <PlanningView
+      v-else
+      :key="`plan-${householdId}`"
+      :household-id="householdId"
+      :readonly="readonly"
+    />
   </HouseholdGate>
 </template>
