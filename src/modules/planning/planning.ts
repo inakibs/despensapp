@@ -34,6 +34,24 @@ export const shoppingLineSchema = z.object({
 })
 export type ShoppingLine = z.infer<typeof shoppingLineSchema>
 
+export const taskSchema = z.object({
+  id: z.string(),
+  recipe_id: z.string().nullable(),
+  title: z.string(),
+  position: z.number(),
+  done: z.boolean(),
+})
+export type Task = z.infer<typeof taskSchema>
+
+export const sessionSchema = z.object({ id: z.string(), session_date: z.string() })
+export type Session = z.infer<typeof sessionSchema>
+
+/** Tareas hechas / total, para el resumen de la checklist. */
+export const progress = (tasks: Task[]) => ({
+  done: tasks.filter((t) => t.done).length,
+  total: tasks.length,
+})
+
 const pad = (n: number) => String(n).padStart(2, '0')
 export const isoDate = (d: Date) =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`

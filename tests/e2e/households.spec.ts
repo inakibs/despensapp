@@ -75,6 +75,12 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await expect(menu.getByText('Puede que ya tengas')).toBeVisible()
   await menu.getByRole('button', { name: 'Cerrar' }).click()
 
+  // Batch cooking: lista de preparación desde el menú.
+  await page.getByRole('link', { name: /Preparación/ }).click()
+  await page.getByRole('button', { name: 'Crear lista de preparación' }).click()
+  await page.getByLabel('Cocinar Arroz con leche').check()
+  await expect(page.getByText('1 de 1 tareas hechas')).toBeVisible()
+
   // Importar desde texto: lector sin IA que precarga el formulario como borrador.
   await page.goto('/recetas')
   await page.getByRole('link', { name: 'Importar desde documento' }).click()
