@@ -1,11 +1,10 @@
 name: db-deploy
-# Aplica las migraciones al proyecto Supabase al fusionar en main.
+# Aplica las migraciones al proyecto Supabase.
 # El job usa el environment "supabase-dev": en GitHub se le pueden exigir revisores
 # (Settings > Environments) para que cada despliegue pida aprobación manual.
+# Solo manual mientras el entorno supabase-dev no tenga secretos configurados;
+# las migraciones se aplican con `npx supabase db push --remote`.
 on:
-  push:
-    branches: [main]
-    paths: ['supabase/migrations/**']
   workflow_dispatch:
 permissions:
   contents: read
