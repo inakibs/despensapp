@@ -20,9 +20,9 @@ describe('navegación', () => {
     expect(labels(true).join()).not.toMatch(/Gastos|Salud/)
   })
 
-  it('deja sin enlace lo que aún no existe', () => {
+  it('enlaza las secciones disponibles', () => {
     const side = sideGroups(true).flatMap((group) => group.items)
-    expect(side.find((item) => item.label === 'Tareas')?.route).toBeUndefined()
+    expect(side.find((item) => item.label === 'Tareas')?.route).toBe('tasks')
     expect(side.find((item) => item.label === 'Recetas')?.route).toBe('recipes')
     expect(tabItems(true).find((item) => item.label === 'Despensa')?.route).toBe('pantry')
   })

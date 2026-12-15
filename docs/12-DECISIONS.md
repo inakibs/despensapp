@@ -149,3 +149,10 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Una sesión de preparación por plan semanal (`batch_cooking_sessions`, única por plan) con checklist de tareas. Se crea por RPC `batch_cooking_create` (solo escritores): una tarea «Cocinar …» por receta distinta del menú y «Porcionar y congelar …» si la receta es apta. Es idempotente.
 - Las tareas se pueden marcar, añadir y quitar; los lectores solo ven. Nada de esto consume stock ni modifica el menú.
 - Pantalla `/menu/preparacion` (enlace «Preparación» en el menú). Queda fuera: varias sesiones por semana, fechas por tarea, tiempos y asignación a miembros.
+
+## Tareas del hogar (2026-12-15)
+
+- Tareas con ocurrencias: `household_tasks` (plantilla), `task_assignments` y `task_occurrences` (una pendiente por tarea). Solo lectura directa; todo se escribe por RPC (`task_create`, `task_close`, `task_reschedule`, `task_archive`) que comprueban `private.can_write`.
+- Repetición simple: ninguna, diaria, semanal o mensual, cada N (1–52); sin RRULE. Al completar u omitir, el servidor crea la siguiente ocurrencia (fecha + paso, avanzando hasta hoy si estaba atrasada).
+- Cualquier miembro con escritura puede completar cualquier tarea; los asignados son informativos. Vencida = texto «⚠ Vencida», no solo color.
+- Fuera por ahora: avisos/notificaciones (Fase 8), actividades con temporizador y mascotas (siguientes PR).
