@@ -81,6 +81,17 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await page.getByRole('checkbox', { name: 'Cocinar Arroz con leche' }).check()
   await expect(page.getByText('1 de 1 tareas hechas')).toBeVisible()
 
+  // Tareas: crear una semanal y completarla; la siguiente aparece en Próximas.
+  await page.goto('/tareas')
+  await page.getByRole('button', { name: '＋ Nueva tarea' }).click()
+  await page.getByLabel('Título').fill('Sacar la basura')
+  await page.getByRole('button', { name: 'Cada semana' }).click()
+  await page.getByRole('button', { name: 'Guardar tarea' }).click()
+  await expect(page.getByText('Sacar la basura')).toBeVisible()
+  await page.getByRole('button', { name: '✓ Completar' }).click()
+  await page.getByRole('button', { name: 'Próximas' }).click()
+  await expect(page.getByText('Sacar la basura')).toBeVisible()
+
   // Importar desde texto: lector sin IA que precarga el formulario como borrador.
   await page.goto('/recetas')
   await page.getByRole('link', { name: 'Importar desde documento' }).click()
