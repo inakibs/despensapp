@@ -34,6 +34,6 @@ jobs:
         env:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       - name: Aplicar
-        run: bash scripts/db-push.sh
+        run: bash scripts/db-push.sh --yes
         env:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
