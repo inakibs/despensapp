@@ -156,3 +156,10 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Repetición simple: ninguna, diaria, semanal o mensual, cada N (1–52); sin RRULE. Al completar u omitir, el servidor crea la siguiente ocurrencia (fecha + paso, avanzando hasta hoy si estaba atrasada).
 - Cualquier miembro con escritura puede completar cualquier tarea; los asignados son informativos. Vencida = texto «⚠ Vencida», no solo color.
 - Fuera por ahora: avisos/notificaciones (Fase 8), actividades con temporizador y mascotas (siguientes PR).
+
+## Actividades temporizadas (2026-12-16)
+
+- `household_activities` con `expected_end_at` calculado en el servidor al iniciar (`activity_start`); el navegador solo pinta la cuenta atrás.
+- El cierre es del servidor: `activity_sync` marca como finalizadas las vencidas y se llama al cargar y cuando el contador llega a cero. «Ya está» (`finish`) y «Cancelar» pasan por `activity_close`. Todo comprueba `can_write`/`is_member`; sin INSERT/UPDATE directos.
+- `activity_watchers` guarda quién quiere el aviso. **No se envía nada** hasta la Fase 8 (notificaciones idempotentes con recomprobación de permisos).
+- Duración 1–1440 min; atajos Lavadora/Secadora/Lavavajillas. Sin pausas ni recordatorios intermedios.

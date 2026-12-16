@@ -92,6 +92,14 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await page.getByRole('button', { name: 'Próximas' }).click()
   await expect(page.getByText('Sacar la basura')).toBeVisible()
 
+  // Actividades: lanzar una lavadora y comprobar que el servidor la marca en marcha.
+  await page.goto('/actividades')
+  await page.getByRole('button', { name: '＋ Iniciar actividad' }).click()
+  await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
+  await expect(page.getByText('En marcha').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Ya está' }).click()
+  await expect(page.getByText('✓ Finalizada')).toBeVisible()
+
   // Importar desde texto: lector sin IA que precarga el formulario como borrador.
   await page.goto('/recetas')
   await page.getByRole('link', { name: 'Importar desde documento' }).click()
