@@ -178,3 +178,10 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Actualización controlada: el service worker nuevo queda en espera y la app muestra «Hay una versión nueva» con «Actualizar ahora»; no se cambia sola. Aviso visible de «Sin conexión».
 - `sw.js` y el manifiesto con `Cache-Control: no-cache`.
 - Pendiente de validar a mano: iOS Safari instalada y Android Chrome por separado (docs/08 §1).
+
+## Centro de avisos (2026-12-18)
+
+- `notifications` (propios, por hogar) y `notification_preferences` (categorías, silencio, zona horaria). Lectura solo del propio usuario y mientras siga siendo miembro; sin INSERT/UPDATE directos.
+- Los avisos los crea solo el servidor con `private.notify` (sin ejecución para clientes): comprueba miembro activo y preferencia de categoría y es idempotente por `(user_id, dedupe_key)`. Textos genéricos.
+- Primer origen: `activity_sync` avisa a quienes pidieron el aviso cuando la actividad termina por tiempo. Tareas, citas y caducidades se conectarán con el programador en 8b.
+- Las horas de silencio solo se guardan; se aplicarán al enviar push (8b). Pantallas `/avisos` y `/avisos/preferencias`.

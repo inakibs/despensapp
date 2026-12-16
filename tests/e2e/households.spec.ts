@@ -112,6 +112,18 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.getByText('Antiparasitario')).toBeVisible()
 
+  // Avisos: la actividad que termina por tiempo avisa a quien lo pidió.
+  await page.goto('/actividades')
+  await page.getByRole('button', { name: '＋ Iniciar actividad' }).click()
+  await page.getByLabel('Duración (min)').fill('1')
+  await page.getByRole('button', { name: 'Iniciar', exact: true }).click()
+  await page.getByRole('button', { name: 'Ya está' }).click()
+  await page.goto('/avisos')
+  await expect(page.getByRole('heading', { name: 'Avisos' })).toBeVisible()
+  await page.getByRole('link', { name: 'Preferencias de avisos' }).click()
+  await page.getByRole('button', { name: 'Guardar preferencias' }).click()
+  await expect(page.getByText('Preferencias guardadas.')).toBeVisible()
+
   // Importar desde texto: lector sin IA que precarga el formulario como borrador.
   await page.goto('/recetas')
   await page.getByRole('link', { name: 'Importar desde documento' }).click()
