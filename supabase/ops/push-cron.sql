@@ -17,4 +17,9 @@ select cron.schedule(
      ) $$
 );
 
--- Para pararlo:  select cron.unschedule('push-dispatch');
+-- Genera los avisos (tareas, citas, recordatorios, caducidades) y cierra actividades vencidas.
+select cron.schedule('notifications-generate', '*/5 * * * *', $$ select private.generate_notifications() $$);
+
+-- Para pararlos:
+--   select cron.unschedule('push-dispatch');
+--   select cron.unschedule('notifications-generate');
