@@ -100,6 +100,18 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await page.getByRole('button', { name: 'Ya está' }).click()
   await expect(page.getByText('✓ Finalizada')).toBeVisible()
 
+  // Mascotas: ficha mínima con un recordatorio.
+  await page.goto('/mascotas')
+  await page.getByRole('button', { name: '＋ Nueva mascota' }).click()
+  await page.getByLabel('Nombre', { exact: true }).fill('Toby')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByRole('region', { name: 'Toby' })).toBeVisible()
+  await page.getByRole('button', { name: '＋ Recordatorio' }).click()
+  await page.getByLabel('Recordatorio', { exact: true }).fill('Antiparasitario')
+  await page.getByLabel('Fecha', { exact: true }).fill('2030-01-15')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByText('Antiparasitario')).toBeVisible()
+
   // Importar desde texto: lector sin IA que precarga el formulario como borrador.
   await page.goto('/recetas')
   await page.getByRole('link', { name: 'Importar desde documento' }).click()
