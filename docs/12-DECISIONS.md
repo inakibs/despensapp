@@ -170,3 +170,11 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Ficha mínima: nombre, especie (perro/gato/otro), raza, nacimiento y notas. Archivar es lógico (`is_active`), con confirmación.
 - Citas: programadas → hechas/canceladas (una vez). Recordatorios: marcables y desmarcables. Los avisos reales quedan para la Fase 8.
 - Sin datos de salud humana. Foto de mascota aplazada (Storage). Fin de la Fase 7.
+
+## PWA (2026-12-16)
+
+- Instalable: `manifest.webmanifest`, iconos (incluido maskable) y metas de tema. Sin dependencia nueva: service worker propio y mínimo (`public/sw.js`) en lugar de `vite-plugin-pwa`.
+- Caché solo de lo estático del propio origen (`/assets/*`, `/icons/*`) y de la pantalla base para abrir sin conexión. No se interceptan las peticiones a Supabase ni se cachean datos del hogar ni de salud.
+- Actualización controlada: el service worker nuevo queda en espera y la app muestra «Hay una versión nueva» con «Actualizar ahora»; no se cambia sola. Aviso visible de «Sin conexión».
+- `sw.js` y el manifiesto con `Cache-Control: no-cache`.
+- Pendiente de validar a mano: iOS Safari instalada y Android Chrome por separado (docs/08 §1).
