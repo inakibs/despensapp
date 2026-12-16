@@ -7,6 +7,7 @@ export interface NavItem {
     | 'shopping'
     | 'pantry'
     | 'tasks'
+    | 'activities'
     | 'recipes'
     | 'planning'
     | 'more'
@@ -80,7 +81,7 @@ export function sideGroups(inHousehold: boolean): { title?: string; items: NavIt
                 route: 'household-settings' as const,
               },
               { label: 'Tareas', icon: icons.check, route: 'tasks' as const },
-              { label: 'Actividades', icon: icons.clock },
+              { label: 'Actividades', icon: icons.clock, route: 'activities' as const },
               { label: 'Mascotas', icon: icons.paw },
             ],
           },
