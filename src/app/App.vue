@@ -5,6 +5,7 @@ import { sessionUserId } from '@/core/auth/session'
 import AppNotice from '@/shared/components/AppNotice.vue'
 import { configError } from './configError'
 import AppShell from './layouts/AppShell.vue'
+import PwaBanner from './components/PwaBanner.vue'
 
 const misconfigured = configError()
 const route = useRoute()
@@ -17,6 +18,7 @@ watch(sessionUserId, (id) => {
 </script>
 
 <template>
+  <PwaBanner />
   <main v-if="misconfigured" class="screen">
     <AppNotice tone="error">{{ misconfigured }}. Revisa .env.local y reinicia.</AppNotice>
   </main>
