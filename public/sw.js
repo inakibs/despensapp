@@ -61,7 +61,7 @@ self.addEventListener('fetch', (event) => {
 
 // Avisos push: el texto llega genérico desde el servidor; aquí solo se muestra.
 self.addEventListener('push', (event) => {
-  let data = {}
+  let data
   try {
     data = event.data ? event.data.json() : {}
   } catch {
