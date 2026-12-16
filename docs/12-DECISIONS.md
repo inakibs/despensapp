@@ -192,3 +192,12 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - El permiso del navegador se pide solo al pulsar «Activar avisos» en `/avisos/preferencias`; estados explicados: sin soporte, iPhone sin instalar, sin configurar, sin preguntar, bloqueado, activado.
 - La clave pública VAPID entra como `VITE_VAPID_PUBLIC_KEY` (pública). La privada solo como secreto en Supabase, nunca en el frontend. Sin clave, la pantalla indica que no está configurado.
 - El service worker muestra el push con título/cuerpo genéricos y abre `/avisos`; no recibe ni muestra datos privados.
+
+## Envío push (2026-12-20)
+
+- Cola en `notifications` (`push_state`, `push_attempts`, `push_next_at`). Dos funciones solo para `service_role`: `push_claim` (reclama un lote) y `push_report` (resultado). Un usuario no puede ejecutarlas.
+- `push_claim` recomprueba en el momento de enviar: miembro activo del hogar, preferencia de la categoría y horas de silencio en la zona del usuario (si está en silencio, aplaza hasta que termine). Sin dispositivos, se omite. Reserva de 5 min por intento; tras 3 intentos fallidos pasa a `failed`. Los avisos anteriores a esta migración se marcan como omitidos.
+- Entrega idempotente: un aviso `sent` no vuelve a enviarse; los endpoints 404/410 se eliminan.
+- Edge Function `send-push` (Deno, `web-push`): usa los secretos `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (y opcional `DISPATCH_SECRET`). Solo envía el título/cuerpo genéricos del aviso; no registra contenido ni endpoints.
+- Programador: `pg_cron` + `pg_net` cada minuto (`supabase/ops/push-cron.sql`, operación manual por entorno). La función es idempotente: llamarla de más solo vacía la cola.
+- Pendiente (pieza 3): generar los avisos de tareas, citas y caducidades y cerrar actividades vencidas desde el servidor.
