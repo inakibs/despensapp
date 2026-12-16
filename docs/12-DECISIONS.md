@@ -163,3 +163,10 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - El cierre es del servidor: `activity_sync` marca como finalizadas las vencidas y se llama al cargar y cuando el contador llega a cero. «Ya está» (`finish`) y «Cancelar» pasan por `activity_close`. Todo comprueba `can_write`/`is_member`; sin INSERT/UPDATE directos.
 - `activity_watchers` guarda quién quiere el aviso. **No se envía nada** hasta la Fase 8 (notificaciones idempotentes con recomprobación de permisos).
 - Duración 1–1440 min; atajos Lavadora/Secadora/Lavavajillas. Sin pausas ni recordatorios intermedios.
+
+## Mascotas (2026-12-17)
+
+- `pets`, `pet_appointments`, `pet_reminders` del hogar; lectura por miembros, escritura solo por RPC con `can_write`. Sin INSERT/UPDATE directos; las citas y recordatorios de una mascota archivada no se pueden añadir.
+- Ficha mínima: nombre, especie (perro/gato/otro), raza, nacimiento y notas. Archivar es lógico (`is_active`), con confirmación.
+- Citas: programadas → hechas/canceladas (una vez). Recordatorios: marcables y desmarcables. Los avisos reales quedan para la Fase 8.
+- Sin datos de salud humana. Foto de mascota aplazada (Storage). Fin de la Fase 7.

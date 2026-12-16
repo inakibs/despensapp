@@ -26,6 +26,7 @@ describe('rutas', () => {
     '/recetas/x/editar',
     '/menu',
     '/tareas',
+    '/mascotas',
     '/actividades',
     '/menu/preparacion',
     '/empezar',

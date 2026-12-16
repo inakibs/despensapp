@@ -87,6 +87,12 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/modules/activities/ActivitiesRoute.vue'),
   },
   {
+    path: '/mascotas',
+    name: 'pets',
+    meta: shell,
+    component: () => import('@/modules/pets/PetsRoute.vue'),
+  },
+  {
     path: '/tareas',
     name: 'tasks',
     meta: shell,
