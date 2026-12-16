@@ -93,6 +93,18 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/modules/pets/PetsRoute.vue'),
   },
   {
+    path: '/avisos',
+    name: 'notifications',
+    meta: shell,
+    component: () => import('@/modules/notifications/NotificationsRoute.vue'),
+  },
+  {
+    path: '/avisos/preferencias',
+    name: 'notification-prefs',
+    meta: shell,
+    component: () => import('@/modules/notifications/PreferencesView.vue'),
+  },
+  {
     path: '/tareas',
     name: 'tasks',
     meta: shell,
