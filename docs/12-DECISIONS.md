@@ -201,3 +201,10 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Edge Function `send-push` (Deno, `web-push`): usa los secretos `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (y opcional `DISPATCH_SECRET`). Solo envía el título/cuerpo genéricos del aviso; no registra contenido ni endpoints.
 - Programador: `pg_cron` + `pg_net` cada minuto (`supabase/ops/push-cron.sql`, operación manual por entorno). La función es idempotente: llamarla de más solo vacía la cola.
 - Pendiente (pieza 3): generar los avisos de tareas, citas y caducidades y cerrar actividades vencidas desde el servidor.
+
+## Avisos programados (2026-12-21)
+
+- `private.generate_notifications()` (solo servidor, cada 5 min por `pg_cron`): cierra actividades vencidas y avisa a los interesados; tareas pendientes de hoy o vencidas (a los asignados, o a todo el hogar si no hay asignación); citas de mascota en las próximas 24 h y recordatorios del día (a todo el hogar); y un resumen diario de caducidades (≤ 3 días o ya caducados, solo disponibles con fecha).
+- «Hoy» se calcula en la zona horaria de cada destinatario (por defecto Europe/Madrid). Idempotente por `dedupe_key` (`task:`, `appt:`, `prem:`, `pantry:<hogar>:<fecha>`, `activity:`): un aviso por ocurrencia, cita o día.
+- Los textos siguen siendo genéricos (título fijo y nombre de la tarea/mascota o un recuento). Respeta preferencias por categoría y, en el envío, las horas de silencio.
+- `activity_sync` (cliente) y el programador comparten `private.close_due_activities`.
