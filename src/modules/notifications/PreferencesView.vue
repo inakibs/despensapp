@@ -2,10 +2,13 @@
 import { reactive, watch } from 'vue'
 import AppNotice from '@/shared/components/AppNotice.vue'
 import LoadState from '@/shared/components/LoadState.vue'
+import { usePush } from '@/core/push/usePush'
+import { STATE_TEXT } from '@/core/push/push'
 import { usePreferences } from './useNotifications'
 import { CATEGORIES, defaultPreferences } from './notifications'
 
 const s = usePreferences()
+const push = usePush()
 const form = reactive(defaultPreferences())
 const saved = reactive({ value: false })
 watch(
@@ -22,6 +25,37 @@ async function save() {
 <template>
   <h1 class="text-2xl font-semibold">Preferencias de avisos</h1>
   <LoadState :loading="s.loading.value" :failed="s.failed.value" @retry="s.load">
+    <section
+      class="grid gap-2 rounded-xl border border-border bg-surface-raised p-3"
+      aria-label="Avisos en este dispositivo"
+    >
+      <div class="flex items-start justify-between gap-2">
+        <strong>Avisos en este dispositivo</strong>
+        <span class="badge shrink-0" :class="push.state.value === 'subscribed' ? '' : 'badge-warn'">
+          {{ push.state.value === 'subscribed' ? '✓ Activados' : 'No activados' }}
+        </span>
+      </div>
+      <p class="text-sm text-muted">{{ STATE_TEXT[push.state.value] }}</p>
+      <button
+        v-if="push.state.value === 'default' || push.state.value === 'granted'"
+        class="btn"
+        type="button"
+        :disabled="push.busy.value"
+        @click="push.enable"
+      >
+        Activar avisos
+      </button>
+      <button
+        v-if="push.state.value === 'subscribed'"
+        class="btn-ghost"
+        type="button"
+        :disabled="push.busy.value"
+        @click="push.disable"
+      >
+        Desactivar en este dispositivo
+      </button>
+      <AppNotice v-if="push.error.value" tone="error">{{ push.error.value }}</AppNotice>
+    </section>
     <form class="grid gap-4" novalidate @submit.prevent="save">
       <fieldset class="grid gap-1 rounded-xl border border-border bg-surface-raised p-3">
         <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-muted">

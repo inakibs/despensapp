@@ -121,6 +121,7 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await page.goto('/avisos')
   await expect(page.getByRole('heading', { name: 'Avisos' })).toBeVisible()
   await page.getByRole('link', { name: 'Preferencias de avisos' }).click()
+  await expect(page.getByRole('region', { name: 'Avisos en este dispositivo' })).toBeVisible()
   await page.getByRole('button', { name: 'Guardar preferencias' }).click()
   await expect(page.getByText('Preferencias guardadas.')).toBeVisible()
 
