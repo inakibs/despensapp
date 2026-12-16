@@ -185,3 +185,10 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Los avisos los crea solo el servidor con `private.notify` (sin ejecución para clientes): comprueba miembro activo y preferencia de categoría y es idempotente por `(user_id, dedupe_key)`. Textos genéricos.
 - Primer origen: `activity_sync` avisa a quienes pidieron el aviso cuando la actividad termina por tiempo. Tareas, citas y caducidades se conectarán con el programador en 8b.
 - Las horas de silencio solo se guardan; se aplicarán al enviar push (8b). Pantallas `/avisos` y `/avisos/preferencias`.
+
+## Suscripciones push (2026-12-19)
+
+- `push_subscriptions` por dispositivo. El cliente solo puede leer `id` y fecha (grant por columnas): endpoint y claves los lee únicamente el servidor de envío. Alta/renovación y baja por RPC (`push_subscribe`, `push_unsubscribe`); solo endpoints `https`. Si un dispositivo cambia de cuenta, la suscripción pasa a la nueva.
+- El permiso del navegador se pide solo al pulsar «Activar avisos» en `/avisos/preferencias`; estados explicados: sin soporte, iPhone sin instalar, sin configurar, sin preguntar, bloqueado, activado.
+- La clave pública VAPID entra como `VITE_VAPID_PUBLIC_KEY` (pública). La privada solo como secreto en Supabase, nunca en el frontend. Sin clave, la pantalla indica que no está configurado.
+- El service worker muestra el push con título/cuerpo genéricos y abre `/avisos`; no recibe ni muestra datos privados.

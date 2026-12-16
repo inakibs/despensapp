@@ -58,3 +58,39 @@ self.addEventListener('fetch', (event) => {
     )
   }
 })
+
+// Avisos push: el texto llega genérico desde el servidor; aquí solo se muestra.
+self.addEventListener('push', (event) => {
+  let data
+  try {
+    data = event.data ? event.data.json() : {}
+  } catch {
+    data = {}
+  }
+  const title = typeof data.title === 'string' && data.title ? data.title : 'Despensapp'
+  const body = typeof data.body === 'string' ? data.body : ''
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      data: { url: '/avisos' },
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(
+    (async () => {
+      const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      const open = all.find((c) => new URL(c.url).origin === self.location.origin)
+      if (open) {
+        await open.focus()
+        if ('navigate' in open) await open.navigate('/avisos')
+        return
+      }
+      await self.clients.openWindow('/avisos')
+    })(),
+  )
+})
