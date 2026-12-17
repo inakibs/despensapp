@@ -15,32 +15,41 @@ const fail = (error: unknown) => {
 }
 
 export const planningRepository = {
-  /** Plan de la semana que empieza en `start`; se crea si no existe. */
-  async weekPlan(householdId: string, start: Date) {
-    const db = getSupabase()
-    const startIso = isoDate(start)
-    const found = await db
+  /** Plan que cubre el día `start` (un plan semanal o quincenal), si existe. */
+  async planCovering(householdId: string, start: Date) {
+    const iso = isoDate(start)
+    const { data, error } = await getSupabase()
       .from('meal_plans')
       .select('id, start_date, end_date')
       .eq('household_id', householdId)
-      .eq('start_date', startIso)
-      .maybeSingle()
-    fail(found.error)
-    return found.data ? planSchema.parse(found.data) : null
+      .lte('start_date', iso)
+      .gte('end_date', iso)
+      .order('start_date', { ascending: false })
+      .limit(1)
+    fail(error)
+    return data?.[0] ? planSchema.parse(data[0]) : null
   },
-  async createPlan(householdId: string, start: Date) {
+  async createPlan(householdId: string, start: Date, span: 7 | 14 = 7) {
     const { data, error } = await getSupabase()
       .from('meal_plans')
       .insert({
         household_id: householdId,
-        name: `Semana del ${isoDate(start)}`,
+        name: `${span === 14 ? 'Quincena' : 'Semana'} del ${isoDate(start)}`,
         start_date: isoDate(start),
-        end_date: isoDate(addDays(start, 6)),
+        end_date: isoDate(addDays(start, span - 1)),
       })
       .select('id, start_date, end_date')
       .single()
     if (error) throw error
     return planSchema.parse(data)
+  },
+  async extend(planId: string) {
+    fail((await getSupabase().rpc('plan_extend', { p_plan: planId })).error)
+  },
+  async copyWeek(planId: string) {
+    const { data, error } = await getSupabase().rpc('plan_copy_week', { p_plan: planId })
+    if (error) throw error
+    return z.number().parse(data)
   },
   async entries(planId: string) {
     const { data, error } = await getSupabase()
@@ -73,8 +82,12 @@ export const planningRepository = {
   async removeEntry(id: string) {
     fail((await getSupabase().from('meal_plan_entries').delete().eq('id', id)).error)
   },
-  async shopping(planId: string) {
-    const { data, error } = await getSupabase().rpc('plan_shopping', { p_plan: planId })
+  async shopping(planId: string, from?: string, to?: string) {
+    const { data, error } = await getSupabase().rpc('plan_shopping', {
+      p_plan: planId,
+      p_from: from ?? null,
+      p_to: to ?? null,
+    })
     if (error) throw error
     return z.array(shoppingLineSchema).parse(data)
   },

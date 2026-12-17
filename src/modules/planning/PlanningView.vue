@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import AppNotice from '@/shared/components/AppNotice.vue'
+import ConfirmStep from '@/shared/components/ConfirmStep.vue'
 import LoadState from '@/shared/components/LoadState.vue'
 import { formatQuantity } from '@/shared/units'
 import { usePlanning } from './usePlanning'
@@ -11,9 +12,11 @@ import {
   defaultSelection,
   isoDate,
   mayHaveEnough,
-  weekDays,
-  weekLabel,
+  rangeLabel,
+  spanDays,
+  weekCount,
   type Meal,
+  type Span,
   type ShoppingLine,
 } from './planning'
 
@@ -21,14 +24,36 @@ const props = defineProps<{ householdId: string; readonly: boolean }>()
 const route = useRoute()
 const s = usePlanning(props.householdId)
 
-const days = computed(() => weekDays(s.start.value))
+const days = computed(() => spanDays(s.start.value, s.span.value))
 const dayIndex = ref(
   Math.max(
     0,
     days.value.findIndex((d) => isoDate(d) === isoDate(new Date())),
   ),
 )
-const today = computed(() => days.value[dayIndex.value] ?? new Date())
+const today = computed(() => days.value[dayIndex.value] ?? days.value[0] ?? new Date())
+watch([() => s.start.value, () => s.span.value], () => {
+  const i = days.value.findIndex((d) => isoDate(d) === isoDate(new Date()))
+  dayIndex.value = Math.max(0, i)
+})
+const SPANS: { value: Span; label: string }[] = [
+  { value: 7, label: 'Semana' },
+  { value: 14, label: 'Quincena' },
+]
+const visible = computed(() => s.visibleEntries())
+
+// Copiar la semana 1 a la 2: con confirmación si la 2 ya tiene comidas.
+const confirmingCopy = ref(false)
+const week1 = computed(() => weekCount(s.entries.value, s.start.value, 0))
+const week2 = computed(() => weekCount(s.entries.value, s.start.value, 1))
+function askCopy() {
+  if (week2.value > 0) confirmingCopy.value = true
+  else void copy()
+}
+async function copy() {
+  confirmingCopy.value = false
+  await s.copyWeek()
+}
 const dayEntries = (meal: Meal) =>
   s.entries.value.filter((e) => e.scheduled_date === isoDate(today.value) && e.meal_type === meal)
 const hasEntries = (d: Date) => s.entries.value.some((e) => e.scheduled_date === isoDate(d))
@@ -96,19 +121,35 @@ const quantityText = (l: ShoppingLine) =>
       <button
         class="btn-ghost w-auto shrink-0"
         type="button"
-        aria-label="Semana anterior"
+        :aria-label="s.span.value === 14 ? 'Quincena anterior' : 'Semana anterior'"
         @click="s.shift(-1)"
       >
         ‹
       </button>
-      <strong>Semana {{ weekLabel(s.start.value) }}</strong>
+      <strong
+        >{{ s.span.value === 14 ? 'Quincena' : 'Semana' }}
+        {{ rangeLabel(s.start.value, s.span.value) }}</strong
+      >
       <button
         class="btn-ghost w-auto shrink-0"
         type="button"
-        aria-label="Semana siguiente"
+        :aria-label="s.span.value === 14 ? 'Quincena siguiente' : 'Semana siguiente'"
         @click="s.shift(1)"
       >
         ›
+      </button>
+    </div>
+    <div class="flex gap-2" role="group" aria-label="Vista del menú">
+      <button
+        v-for="o in SPANS"
+        :key="o.value"
+        class="chip"
+        type="button"
+        :aria-pressed="s.span.value === o.value"
+        :disabled="s.busy.value"
+        @click="s.setSpan(o.value)"
+      >
+        {{ o.label }}
       </button>
     </div>
     <div class="grid grid-cols-7 gap-1" role="group" aria-label="Día">
@@ -164,14 +205,29 @@ const quantityText = (l: ShoppingLine) =>
       compra.</AppNotice
     >
     <AppNotice v-if="s.error.value" tone="error">{{ s.error.value }}</AppNotice>
-    <button
-      class="btn"
-      type="button"
-      :disabled="s.busy.value || !s.entries.value.length"
-      @click="openList"
-    >
-      Generar lista de la compra
+    <button class="btn" type="button" :disabled="s.busy.value || !visible.length" @click="openList">
+      Generar lista de la compra ({{ s.span.value }} días)
     </button>
+    <button
+      v-if="s.span.value === 14 && !readonly"
+      class="btn-ghost"
+      type="button"
+      :disabled="s.busy.value || !week1"
+      @click="askCopy"
+    >
+      Copiar semana 1 a la semana 2
+    </button>
+    <ConfirmStep
+      v-if="confirmingCopy"
+      title="¿Copiar la semana 1 a la 2?"
+      action="Copiar"
+      :busy="s.busy.value"
+      @confirm="copy"
+      @cancel="confirmingCopy = false"
+    >
+      La semana 2 ya tiene {{ week2 }} {{ week2 === 1 ? 'comida' : 'comidas' }}. Se añadirán las
+      {{ week1 }} de la semana 1 sin borrar nada.
+    </ConfirmStep>
     <RouterLink
       class="btn-ghost"
       :to="{ name: 'batch', query: { semana: isoDate(s.start.value) } }"

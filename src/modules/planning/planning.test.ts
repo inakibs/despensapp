@@ -6,6 +6,10 @@ import {
   progress,
   mayHaveEnough,
   parseIso,
+  entriesBetween,
+  rangeLabel,
+  spanDays,
+  weekCount,
   weekDays,
   weekLabel,
   weekStart,
@@ -67,5 +71,31 @@ describe('preparación', () => {
     })
     expect(progress([task(true), task(false), task(true)])).toEqual({ done: 2, total: 3 })
     expect(progress([])).toEqual({ done: 0, total: 0 })
+  })
+})
+
+describe('quincena', () => {
+  const start = new Date(2026, 11, 7)
+  const e = (d: string) => ({ scheduled_date: d })
+  it('genera 7 o 14 días desde el lunes', () => {
+    expect(spanDays(start, 7)).toHaveLength(7)
+    const days = spanDays(start, 14).map(isoDate)
+    expect(days[0]).toBe('2026-12-07')
+    expect(days[13]).toBe('2026-12-20')
+  })
+  it('etiqueta el rango completo', () => {
+    expect(rangeLabel(start, 14)).toMatch(/^7–20 dic/)
+  })
+  it('filtra por ventana y cuenta por semana', () => {
+    const list = [
+      e('2026-12-06'),
+      e('2026-12-07'),
+      e('2026-12-13'),
+      e('2026-12-14'),
+      e('2026-12-21'),
+    ]
+    expect(entriesBetween(list, '2026-12-07', '2026-12-20')).toHaveLength(3)
+    expect(weekCount(list, start, 0)).toBe(2)
+    expect(weekCount(list, start, 1)).toBe(1)
   })
 })

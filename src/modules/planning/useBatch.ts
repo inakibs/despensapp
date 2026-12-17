@@ -19,7 +19,7 @@ export function useBatch(householdId: string, start: Date) {
     loading.value = true
     failed.value = false
     try {
-      plan.value = await repository.weekPlan(householdId, start)
+      plan.value = await repository.planCovering(householdId, start)
       session.value = plan.value ? await repository.session(plan.value.id) : null
       tasks.value = session.value ? await repository.tasks(session.value.id) : []
     } catch {

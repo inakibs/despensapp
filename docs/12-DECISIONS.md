@@ -213,3 +213,9 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 
 - Resultado en `docs/13-SECURITY-REVIEW.md`. Migración `20261222000001_rls_performance.sql` sin cambios de comportamiento (mismas reglas de acceso); test `rls_performance.test.sql` como barrera.
 - Pendiente manual: protección de contraseñas filtradas y SMTP propio (panel de Supabase).
+
+## Menú quincenal (2026-12-17)
+
+- Una quincena es un plan de 14 días que empieza siempre en lunes; la vista alterna Semana/Quincena. Ampliar un plan de 7 días lo lleva a 14 sin perder nada (`plan_extend`; error `plan_overlap` si choca con otro plan).
+- `plan_copy_week` copia la semana 1 a la 2 (recetas, raciones y notas). Si la receta ya no es utilizable por el hogar, se copia la comida sin receta. La interfaz pide confirmación si la semana 2 ya tiene comidas; copiar nunca borra.
+- `plan_shopping` acepta rango opcional (`p_from`, `p_to`): la lista de la compra usa la ventana visible. Planificar no consume despensa.

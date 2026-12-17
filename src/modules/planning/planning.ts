@@ -94,3 +94,27 @@ export const mayHaveEnough = (line: ShoppingLine) =>
 /** Líneas marcadas por defecto: las que no parece que ya se tengan. */
 export const defaultSelection = (lines: ShoppingLine[]) =>
   new Set(lines.flatMap((line, i) => (mayHaveEnough(line) ? [] : [i])))
+
+/** Ventana visible del menú: una semana o una quincena (14 días), siempre desde un lunes. */
+export type Span = 7 | 14
+
+export const spanDays = (start: Date, span: Span) =>
+  Array.from({ length: span }, (_, i) => addDays(start, i))
+
+export const rangeLabel = (start: Date, span: Span) => {
+  const end = addDays(start, span - 1)
+  const f = (d: Date, month: boolean) =>
+    d.toLocaleDateString('es-ES', month ? { day: 'numeric', month: 'short' } : { day: 'numeric' })
+  return `${f(start, start.getMonth() !== end.getMonth())}–${f(end, true)}`
+}
+
+type Dated = { scheduled_date: string }
+
+/** Entradas dentro de la ventana [desde, hasta] (fechas ISO, ambas incluidas). */
+export const entriesBetween = <T extends Dated>(entries: T[], from: string, to: string) =>
+  entries.filter((e) => e.scheduled_date >= from && e.scheduled_date <= to)
+
+/** Cuántas entradas hay en la semana 1 (0) o la semana 2 (1) de una quincena que empieza en `start`. */
+export const weekCount = (entries: Dated[], start: Date, week: 0 | 1) =>
+  entriesBetween(entries, isoDate(addDays(start, week * 7)), isoDate(addDays(start, week * 7 + 6)))
+    .length
