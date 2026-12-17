@@ -208,3 +208,8 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - «Hoy» se calcula en la zona horaria de cada destinatario (por defecto Europe/Madrid). Idempotente por `dedupe_key` (`task:`, `appt:`, `prem:`, `pantry:<hogar>:<fecha>`, `activity:`): un aviso por ocurrencia, cita o día.
 - Los textos siguen siendo genéricos (título fijo y nombre de la tarea/mascota o un recuento). Respeta preferencias por categoría y, en el envío, las horas de silencio.
 - `activity_sync` (cliente) y el programador comparten `private.close_due_activities`.
+
+## Revisión de seguridad y rendimiento (2026-12-17)
+
+- Resultado en `docs/13-SECURITY-REVIEW.md`. Migración `20261222000001_rls_performance.sql` sin cambios de comportamiento (mismas reglas de acceso); test `rls_performance.test.sql` como barrera.
+- Pendiente manual: protección de contraseñas filtradas y SMTP propio (panel de Supabase).
