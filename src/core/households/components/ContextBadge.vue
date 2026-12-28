@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
-defineProps<{ name?: string | undefined }>()
+const props = defineProps<{ name?: string | undefined }>()
+const label = computed(() => (props.name ? `Hogar · ${props.name}` : 'Personal · solo tú'))
 </script>
 
 <template>
@@ -9,8 +11,8 @@ defineProps<{ name?: string | undefined }>()
     class="context"
     :class="{ 'context-home': name }"
     :to="{ name: 'spaces' }"
-    aria-label="Cambiar de espacio"
+    :aria-label="`${label}. Cambiar de espacio`"
   >
-    {{ name ? `Hogar · ${name}` : 'Personal · solo tú' }} ▾
+    {{ label }} <span aria-hidden="true">▾</span>
   </RouterLink>
 </template>

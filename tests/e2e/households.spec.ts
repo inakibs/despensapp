@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { linkSentTo } from './mailbox'
 
@@ -10,6 +11,16 @@ async function signUp(page: Page, name: string, email: string) {
   await expect(page.getByRole('heading', { name: 'Revisa tu correo' })).toBeVisible()
   await page.goto(await linkSentTo(email, /confirm/i))
   await expect(page.getByRole('heading', { name: 'Te damos la bienvenida' })).toBeVisible()
+}
+
+// Auditoría automática WCAG 2.1 A/AA de la pantalla actual.
+async function audit(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(
+    results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`),
+  ).toEqual([])
 }
 
 test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browser, baseURL }) => {
@@ -75,11 +86,13 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await expect(menu.getByText('Puede que ya tengas')).toBeVisible()
   await menu.getByRole('button', { name: 'Cerrar' }).click()
 
+  await audit(page)
+
   // Quincena: ampliar el plan a 14 días y copiar la semana 1 a la 2.
   await page.getByRole('button', { name: 'Quincena', exact: true }).click()
   await expect(page.getByText(/^Quincena /)).toBeVisible()
   await page.getByRole('button', { name: 'Copiar semana 1 a la semana 2' }).click()
-  await expect(page.getByRole('button', { name: /con comidas/ })).not.toHaveCount(1)
+  await expect(page.getByRole('button', { name: /con comidas/ })).toHaveCount(2)
 
   // Batch cooking: lista de preparación desde el menú.
   await page.getByRole('link', { name: /Preparación/ }).click()
@@ -94,6 +107,7 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await page.getByRole('button', { name: 'Cada semana' }).click()
   await page.getByRole('button', { name: 'Guardar tarea' }).click()
   await expect(page.getByText('Sacar la basura')).toBeVisible()
+  await audit(page)
   await page.getByRole('button', { name: '✓ Completar' }).click()
   await page.getByRole('button', { name: 'Próximas' }).click()
   await expect(page.getByText('Sacar la basura')).toBeVisible()
