@@ -18,3 +18,9 @@ La Edge Function se llama desde `pg_cron` sin JWT. Solo vacía una cola idempote
 - Una sola política permisiva por acción en `recipe_*` y `profiles`.
 - 8 índices de claves foráneas compuestas.
 - Los 47 índices «sin uso» se conservan: la base está casi vacía y las estadísticas no son representativas.
+
+## Auditoría de accesibilidad automática (2026-12-28)
+
+- `tests/e2e/a11y.spec.ts`: axe-core (WCAG 2.1 A/AA) sobre `/entrar` y `/registro`, en claro y oscuro. Sin violaciones.
+- `households.spec.ts` audita además el menú semanal y Tareas con sesión iniciada (solo corre en CI, donde hay Supabase local).
+- Pendiente manual: lector de pantalla (VoiceOver/TalkBack) y navegación solo con teclado en las pantallas de hogar.
