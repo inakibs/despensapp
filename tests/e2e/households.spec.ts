@@ -92,7 +92,7 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await page.getByRole('button', { name: 'Quincena', exact: true }).click()
   await expect(page.getByText(/^Quincena /)).toBeVisible()
   await page.getByRole('button', { name: 'Copiar semana 1 a la semana 2' }).click()
-  await expect(page.getByRole('button', { name: /con comidas/ })).not.toHaveCount(1)
+  await expect(page.getByRole('button', { name: /con comidas/ })).toHaveCount(2)
 
   // Batch cooking: lista de preparación desde el menú.
   await page.getByRole('link', { name: /Preparación/ }).click()

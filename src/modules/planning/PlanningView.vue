@@ -159,12 +159,14 @@ const quantityText = (l: ShoppingLine) =>
         class="chip min-w-0 px-0 text-center"
         type="button"
         :aria-pressed="dayIndex === i"
-        :aria-label="dayLabel(d) + (hasEntries(d) ? ', con comidas' : '')"
         @click="dayIndex = i"
       >
-        {{ d.toLocaleDateString('es-ES', { weekday: 'narrow' }).toUpperCase() }}<br />{{
-          d.getDate()
-        }}<span aria-hidden="true">{{ hasEntries(d) ? '●' : '○' }}</span>
+        <span aria-hidden="true"
+          >{{ d.toLocaleDateString('es-ES', { weekday: 'narrow' }).toUpperCase() }}<br />{{
+            d.getDate()
+          }}{{ hasEntries(d) ? '●' : '○' }}</span
+        >
+        <span class="sr-only">{{ dayLabel(d) + (hasEntries(d) ? ', con comidas' : '') }}</span>
       </button>
     </div>
     <h2 class="text-lg font-semibold capitalize">{{ dayLabel(today) }}</h2>
