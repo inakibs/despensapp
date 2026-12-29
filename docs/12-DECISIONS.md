@@ -219,3 +219,12 @@ Pendiente de configurar en el proyecto de producción antes de usarlo: confirmac
 - Una quincena es un plan de 14 días que empieza siempre en lunes; la vista alterna Semana/Quincena. Ampliar un plan de 7 días lo lleva a 14 sin perder nada (`plan_extend`; error `plan_overlap` si choca con otro plan).
 - `plan_copy_week` copia la semana 1 a la 2 (recetas, raciones y notas). Si la receta ya no es utilizable por el hogar, se copia la comida sin receta. La interfaz pide confirmación si la semana 2 ya tiene comidas; copiar nunca borra.
 - `plan_shopping` acepta rango opcional (`p_from`, `p_to`): la lista de la compra usa la ventana visible. Planificar no consume despensa.
+
+## Biblioteca pública de recetas (2026-12-29)
+
+- Sustituye al flujo de «proponer y revisar» (`recipe_set_publication`, eliminado): se **publica al instante** y se modera a posteriori.
+- `recipe_publish` publica una **copia** (título, ingredientes, pasos, etiquetas; sin notas ni productos propios del hogar) con un nombre público de hasta 30 caracteres. La original no cambia. Una copia pública por receta; máximo 5 publicaciones al día por usuario. La copia pública no se edita: se retira (`recipe_unpublish`, la borra) y se vuelve a publicar.
+- `recipe_save_copy` guarda una copia en un hogar donde la persona puede escribir (los lectores no). Las copias son independientes de la original. `copy_count` solo lo cambia el servidor.
+- `recipe_report`: un reporte por persona y receta, 10 al día, no se puede reportar la propia. Con **3 reportes abiertos de personas distintas** la receta pasa a `hidden`: la autora la sigue viendo, los demás no. Los reportes no se leen desde el cliente.
+- Moderación: rol `platform_moderators` (sin política ni grants; se asigna a mano en la base de datos, ver `supabase/ops/moderators.sql`). `moderation_queue` solo devuelve recetas públicas con reportes abiertos (título, autora, motivos, ingredientes y pasos): no da acceso a recetas privadas ni a datos de hogares. `moderation_resolve`: restaurar (vuelve a `approved`) o retirar (queda privada para su autora, `rejected`); archiva los reportes y deja registro en `moderation_log`.
+- Pendiente: aviso a la autora cuando se oculta o retira su receta (las notificaciones actuales son por hogar). Hoy lo ve en la propia receta («En revisión»).

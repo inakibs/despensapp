@@ -24,7 +24,9 @@ export const recipeSchema = z.object({
   owner_user_id: z.string(),
   household_id: z.string().nullable(),
   visibility: z.enum(['private', 'household', 'public']),
-  publication: z.enum(['none', 'pending', 'approved', 'rejected']),
+  publication: z.enum(['none', 'pending', 'approved', 'rejected', 'hidden']),
+  public_author: z.string().nullable(),
+  copy_count: z.number(),
   title: z.string(),
   description: z.string().nullable(),
   servings: z.number(),
@@ -60,11 +62,38 @@ export const visibilityLabel = (recipe: Pick<Recipe, 'visibility'>) =>
       ? '🌍 Pública'
       : '🔒 Privada'
 
-/** Solo recetas del hogar activo o privadas; nunca las de otro hogar. */
+/** Solo recetas del hogar activo o privadas; nunca las de otro hogar ni las de la biblioteca. */
 export const inContext = (recipes: Recipe[], householdId: string) =>
   recipes.filter(
-    (r) => !r.archived_at && (r.household_id === null || r.household_id === householdId),
+    (r) =>
+      !r.archived_at &&
+      r.visibility !== 'public' &&
+      (r.household_id === null || r.household_id === householdId),
   )
+
+export const REPORT_REASONS = [
+  { value: 'spam', label: 'Spam o publicidad' },
+  { value: 'offensive', label: 'Contenido ofensivo' },
+  { value: 'copyright', label: 'Copia sin permiso' },
+  { value: 'wrong', label: 'Receta peligrosa o errónea' },
+] as const
+export type ReportReason = (typeof REPORT_REASONS)[number]['value']
+
+/** Mensajes para los errores que devuelve la base de datos en la biblioteca. */
+const LIBRARY_ERRORS: Record<string, string> = {
+  rate_limited: 'Has alcanzado el límite de hoy. Inténtalo mañana.',
+  already_published: 'Esta receta ya está publicada.',
+  incomplete_recipe: 'Añade ingredientes y pasos antes de publicarla.',
+  already_reported: 'Ya reportaste esta receta.',
+  not_found: 'La receta ya no está disponible.',
+  own_recipe: 'No puedes reportar tu propia receta.',
+  invalid_author: 'Escribe un nombre público de hasta 30 caracteres.',
+}
+export function libraryErrorMessage(cause: unknown, fallback: string) {
+  const text = String((cause as { message?: unknown } | null)?.message ?? '')
+  const key = Object.keys(LIBRARY_ERRORS).find((k) => text.includes(k))
+  return key ? (LIBRARY_ERRORS[key] ?? fallback) : fallback
+}
 
 export function filterRecipes(recipes: Recipe[], scope: Scope, query: string, userId: string) {
   const q = fold(query)

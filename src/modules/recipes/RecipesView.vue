@@ -4,12 +4,14 @@ import { RouterLink } from 'vue-router'
 import { sessionUserId } from '@/core/auth/session'
 import AppNotice from '@/shared/components/AppNotice.vue'
 import LoadState from '@/shared/components/LoadState.vue'
+import RecipeLibrary from './RecipeLibrary.vue'
 import { useRecipes } from './useRecipes'
 import { SCOPES, filterRecipes, visibilityLabel, type Scope } from './recipes'
 
 const props = defineProps<{ householdId: string; readonly: boolean }>()
 const state = useRecipes(props.householdId)
 const query = ref('')
+const tab = ref<'mine' | 'public'>('mine')
 const scope = ref<Scope>('all')
 const shown = computed(() =>
   filterRecipes(
@@ -23,7 +25,26 @@ const shown = computed(() =>
 
 <template>
   <h1 class="text-2xl font-semibold">Recetas</h1>
-  <LoadState :loading="state.loading.value" :failed="state.failed.value" @retry="state.load">
+  <div class="grid grid-cols-2 gap-2" role="group" aria-label="Origen de las recetas">
+    <button
+      class="chip justify-center"
+      type="button"
+      :aria-pressed="tab === 'mine'"
+      @click="tab = 'mine'"
+    >
+      Mis recetas
+    </button>
+    <button
+      class="chip justify-center"
+      type="button"
+      :aria-pressed="tab === 'public'"
+      @click="tab = 'public'"
+    >
+      Biblioteca pública
+    </button>
+  </div>
+  <RecipeLibrary v-if="tab === 'public'" />
+  <LoadState v-else :loading="state.loading.value" :failed="state.failed.value" @retry="state.load">
     <input
       v-model="query"
       class="input"
