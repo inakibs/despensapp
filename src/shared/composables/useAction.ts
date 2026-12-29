@@ -11,7 +11,10 @@ export function useAction() {
   const busy = ref(false)
   const error = ref('')
 
-  async function run(action: () => Promise<void>, message: string): Promise<boolean> {
+  async function run(
+    action: () => Promise<void>,
+    message: string | ((cause: unknown) => string),
+  ): Promise<boolean> {
     if (busy.value) return false
     busy.value = true
     error.value = ''
@@ -20,7 +23,7 @@ export function useAction() {
       return true
     } catch (cause) {
       if (import.meta.env.DEV) console.warn('Acción fallida', describe(cause))
-      error.value = message
+      error.value = typeof message === 'function' ? message(cause) : message
       return false
     } finally {
       busy.value = false

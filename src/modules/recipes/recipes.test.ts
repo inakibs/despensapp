@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   filterRecipes,
   inContext,
+  libraryErrorMessage,
   parseTags,
   recipeProblem,
   scaleQuantity,
@@ -13,6 +14,8 @@ const recipe = (over: Partial<Recipe> & { id: string }): Recipe => ({
   household_id: null,
   visibility: 'private',
   publication: 'none',
+  public_author: null,
+  copy_count: 0,
   title: 'Lentejas',
   description: null,
   servings: 4,
@@ -97,5 +100,21 @@ describe('recetas', () => {
     expect(recipeProblem('X', 4, [{ ...ok, quantity: '' }])).toMatch(/cantidad y unidad/)
     expect(recipeProblem('X', 4, [{ ...ok, quantity: '-1' }])).toMatch(/no es válida/)
     expect(recipeProblem('X', 4, [{ name: 'Sal', quantity: '', unit: '', note: '' }])).toBeNull()
+  })
+})
+
+describe('biblioteca pública', () => {
+  it('las recetas públicas no se mezclan con las del hogar', () => {
+    const list = [
+      recipe({ id: '1' }),
+      recipe({ id: '2', visibility: 'public', publication: 'approved', public_author: 'Ane' }),
+    ]
+    expect(inContext(list, 'a').map((r) => r.id)).toEqual(['1'])
+  })
+  it('traduce los errores de la base de datos sin exponer detalles', () => {
+    expect(libraryErrorMessage({ message: 'rate_limited' }, 'x')).toMatch(/límite/)
+    expect(libraryErrorMessage({ message: 'already_reported' }, 'x')).toMatch(/Ya reportaste/)
+    expect(libraryErrorMessage({ message: 'detalle interno' }, 'genérico')).toBe('genérico')
+    expect(libraryErrorMessage(null, 'genérico')).toBe('genérico')
   })
 })

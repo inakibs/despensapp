@@ -61,10 +61,10 @@ select throws_ok($$ update recipes set publication = 'approved' $$, '42501', nul
   'el cliente no aprueba publicaciones');
 select lives_ok($$ insert into recipes (title) values ('Nueva') returning id $$,
   'la autora crea una receta y la lee en el mismo INSERT');
-select lives_ok($$ select recipe_set_publication('20000000-0000-0000-0000-000000000001', true) $$,
-  'propone a la biblioteca pública');
-select is((select publication from recipes where id = '20000000-0000-0000-0000-000000000001'), 'pending',
-  'queda pendiente de revisión');
+select throws_ok($$ select recipe_publish('20000000-0000-0000-0000-000000000001', 'Ane') $$,
+  'P0001', 'incomplete_recipe', 'no publica una receta sin pasos');
+select is((select publication from recipes where id = '20000000-0000-0000-0000-000000000001'), 'none',
+  'sigue sin publicar');
 select is((select count(*) from recipes where visibility = 'public')::int, 0, 'sigue sin ser pública');
 
 select lives_ok($$ insert into meal_plan_entries (meal_plan_id, household_id, recipe_id, title_snapshot,

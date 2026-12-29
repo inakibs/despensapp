@@ -4,7 +4,7 @@ import { recipeSchema, type IngredientDraft } from './recipes'
 import type { Unit } from '@/shared/units'
 
 const SELECT =
-  'id, owner_user_id, household_id, visibility, publication, title, description, servings, prep_minutes, cook_minutes, difficulty, freezable, notes, archived_at, recipe_ingredients(id, catalog_product_id, household_product_id, ingredient_name, quantity, unit, preparation_note, sort_order), recipe_steps(id, step_number, instruction), recipe_tags(tag), recipe_favorites(user_id)'
+  'id, owner_user_id, household_id, visibility, publication, public_author, copy_count, title, description, servings, prep_minutes, cook_minutes, difficulty, freezable, notes, archived_at, recipe_ingredients(id, catalog_product_id, household_product_id, ingredient_name, quantity, unit, preparation_note, sort_order), recipe_steps(id, step_number, instruction), recipe_tags(tag), recipe_favorites(user_id)'
 
 export interface RecipeInput {
   title: string
@@ -26,6 +26,19 @@ export interface RecipeInput {
   steps: string[]
   tags: string[]
 }
+
+const queueItem = z.object({
+  recipe_id: z.string(),
+  title: z.string(),
+  description: z.string().nullable(),
+  author: z.string().nullable(),
+  publication: z.string(),
+  report_count: z.number(),
+  reasons: z.record(z.string(), z.number()),
+  ingredients: z.array(z.string()),
+  steps: z.array(z.string()),
+})
+export type ModerationItem = z.infer<typeof queueItem>
 
 const recipes = () => getSupabase().from('recipes')
 const fail = (error: unknown) => {
@@ -88,9 +101,37 @@ const columns = (input: RecipeInput) => ({
 
 export const recipesRepository = {
   async list() {
-    const { data, error } = await recipes().select(SELECT).order('title')
+    const { data, error } = await recipes()
+      .select(SELECT)
+      .neq('visibility', 'public')
+      .order('title')
     if (error) throw error
     return z.array(recipeSchema).parse(data)
+  },
+  /** Biblioteca pública: lo último publicado primero (incluye las propias, también las ocultas). */
+  async library() {
+    const { data, error } = await recipes()
+      .select(SELECT)
+      .eq('visibility', 'public')
+      .order('published_at', { ascending: false })
+      .limit(100)
+    if (error) throw error
+    return z.array(recipeSchema).parse(data)
+  },
+  /** Copia pública activa de una receta propia (si existe). */
+  async publishedCopy(id: string) {
+    const { data, error } = await recipes()
+      .select('id, publication')
+      .eq('published_from', id)
+      .eq('visibility', 'public')
+      .maybeSingle()
+    if (error) throw error
+    return data ? z.object({ id: z.string(), publication: z.string() }).parse(data) : null
+  },
+  async get(id: string) {
+    const { data, error } = await recipes().select(SELECT).eq('id', id).maybeSingle()
+    if (error) throw error
+    return data ? recipeSchema.parse(data) : null
   },
   async create(input: RecipeInput) {
     const { data, error } = await recipes().insert(columns(input)).select('id').single()
@@ -123,10 +164,42 @@ export const recipesRepository = {
       (on ? await table.insert({ recipe_id: id }) : await table.delete().eq('recipe_id', id)).error,
     )
   },
-  async setPublication(id: string, propose: boolean) {
+  async publish(id: string, author: string) {
+    fail((await getSupabase().rpc('recipe_publish', { p_recipe: id, p_author: author })).error)
+  },
+  async unpublish(id: string) {
+    fail((await getSupabase().rpc('recipe_unpublish', { p_recipe: id })).error)
+  },
+  async saveCopy(id: string, householdId: string) {
+    const { data, error } = await getSupabase().rpc('recipe_save_copy', {
+      p_recipe: id,
+      p_household: householdId,
+    })
+    if (error) throw error
+    return z.string().parse(data)
+  },
+  async report(id: string, reason: string, detail: string) {
     fail(
-      (await getSupabase().rpc('recipe_set_publication', { p_recipe: id, p_propose: propose }))
-        .error,
+      (
+        await getSupabase().rpc('recipe_report', {
+          p_recipe: id,
+          p_reason: reason,
+          p_detail: detail,
+        })
+      ).error,
     )
+  },
+  async isModerator() {
+    const { data, error } = await getSupabase().rpc('is_platform_moderator')
+    if (error) throw error
+    return data === true
+  },
+  async moderationQueue() {
+    const { data, error } = await getSupabase().rpc('moderation_queue')
+    if (error) throw error
+    return z.array(queueItem).parse(data)
+  },
+  async moderate(id: string, action: 'restore' | 'remove') {
+    fail((await getSupabase().rpc('moderation_resolve', { p_recipe: id, p_action: action })).error)
   },
 }
