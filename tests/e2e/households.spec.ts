@@ -73,7 +73,7 @@ test('crear hogar, invitar, aceptar, cambiar rol y salir', async ({ page, browse
   await page.getByLabel('Ingrediente', { exact: true }).fill('Leche')
   await page.getByLabel('Cantidad', { exact: true }).fill('500')
   await page.getByLabel('Unidad', { exact: true }).selectOption('ml')
-  await page.getByLabel('Paso 1').fill('Cocer el arroz en la leche')
+  await page.getByRole('textbox', { name: 'Paso 1' }).fill('Cocer el arroz en la leche')
   await page.getByRole('button', { name: 'Guardar receta' }).click()
   await expect(page.getByRole('heading', { name: 'Arroz con leche' })).toBeVisible()
 
