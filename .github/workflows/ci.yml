@@ -35,7 +35,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
+      # El runner a veces tiene un puerto ocupado al arrancar Docker: se reintenta antes de fallar.
+      - name: Arrancar Supabase local
+        run: |
+          for attempt in 1 2 3; do
+            npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor && exit 0
+            echo "Intento $attempt fallido"
+            npx supabase stop --no-backup || true
+            sleep 5
+          done
+          exit 1
       - name: Configurar la aplicación contra el Supabase local
         run: |
           eval "$(npx supabase status -o env)"
